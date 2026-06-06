@@ -1,0 +1,173 @@
+<!-- ══ BREAKING TICKER ════════════════════════════════════════════════════ -->
+<% if (apiNews && apiNews.length > 0) { %>
+<div class="ticker-wrap">
+  <span class="ticker-label">LIVE</span>
+  <div class="ticker-inner">
+    <div class="ticker-track">
+      <% apiNews.slice(0, 8).forEach(n => { %>
+      <a href="<%= n.url %>" target="_blank" rel="noopener" class="ticker-item"><%= n.title %></a>
+      <span class="ticker-sep">◆</span>
+      <% }) %>
+      <% apiNews.slice(0, 8).forEach(n => { %>
+      <a href="<%= n.url %>" target="_blank" rel="noopener" class="ticker-item"><%= n.title %></a>
+      <span class="ticker-sep">◆</span>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<div class="page-wrap">
+
+  <!-- ══ HERO ══════════════════════════════════════════════════════════════ -->
+  <section class="hero-section">
+    <div class="hero-grid">
+
+      <!-- Featured story -->
+      <% if (apiNews && apiNews[0]) { %>
+      <a href="<%= apiNews[0].url %>" target="_blank" rel="noopener" class="hero-featured">
+        <div class="hero-img-wrap">
+          <% if (apiNews[0].image) { %>
+          <img src="<%= apiNews[0].image %>" alt="<%= apiNews[0].title %>" loading="lazy"
+               onerror="this.parentElement.classList.add('no-img')" />
+          <% } else { %>
+          <div class="img-placeholder"><span><%= apiNews[0].source?.charAt(0) || 'N' %></span></div>
+          <% } %>
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <span class="story-source"><%= apiNews[0].source %></span>
+            <h1 class="hero-title"><%= apiNews[0].title %></h1>
+            <p class="hero-desc"><%= (apiNews[0].description || '').slice(0, 120) %>...</p>
+            <span class="hero-date"><%= apiNews[0].publishedAt %></span>
+          </div>
+        </div>
+      </a>
+      <% } %>
+
+      <!-- Side stories -->
+      <div class="hero-side">
+        <% (apiNews || []).slice(1, 5).forEach(n => { %>
+        <a href="<%= n.url %>" target="_blank" rel="noopener" class="side-story">
+          <% if (n.image) { %>
+          <div class="side-img">
+            <img src="<%= n.image %>" alt="" loading="lazy"
+                 onerror="this.parentElement.classList.add('no-img')" />
+          </div>
+          <% } %>
+          <div class="side-content">
+            <span class="story-source"><%= n.source %></span>
+            <h3 class="side-title"><%= n.title %></h3>
+            <span class="side-date"><%= n.publishedAt %></span>
+          </div>
+        </a>
+        <% }) %>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ EDITOR'S PICKS ════════════════════════════════════════════════════ -->
+  <% if (editorNews && editorNews.length > 0) { %>
+  <section class="section editor-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="section-accent">✏</span> Editor's Picks
+      </h2>
+      <a href="/editor/dashboard" class="section-link">View All →</a>
+    </div>
+    <div class="editor-grid">
+      <% editorNews.forEach(post => { %>
+      <a href="/major/article?id=<%= post.id %>" class="editor-card">
+        <div class="editor-img">
+          <% if (post.video_id) { %>
+          <img src="https://img.youtube.com/vi/<%= post.video_id %>/mqdefault.jpg"
+               alt="<%= post.title %>" loading="lazy" />
+          <% } else if (post.cover_image_url) { %>
+          <img src="<%= post.cover_image_url %>" alt="<%= post.title %>" loading="lazy"
+               onerror="this.style.display='none'" />
+          <% } else { %>
+          <div class="img-placeholder"><span><%= (post.author_first || 'N')[0] %></span></div>
+          <% } %>
+          <span class="editor-badge">Editor</span>
+        </div>
+        <div class="editor-content">
+          <% if (post.category_name) { %>
+          <span class="story-category"><%= post.category_name %></span>
+          <% } %>
+          <h3 class="editor-title"><%= post.title %></h3>
+          <p class="editor-desc"><%= (post.summary || '').slice(0, 100) %>...</p>
+          <div class="editor-meta">
+            <span class="editor-author">
+              <%= post.author_first %> <%= post.author_last %>
+            </span>
+            <span class="editor-date">
+              <%= post.published_at ? new Date(post.published_at).toLocaleDateString('en-IN', { day:'numeric', month:'short' }) : '' %>
+            </span>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- ══ AI FACT CHECK PROMO BANNER ════════════════════════════════════════ -->
+  <div class="ai-promo-banner">
+    <div class="ai-promo-content">
+      <span class="ai-promo-icon">🔍</span>
+      <div>
+        <div class="ai-promo-title">Not sure if a story is real?</div>
+        <div class="ai-promo-sub">Use our AI-powered Fact Checker — paste any headline and get an instant verdict.</div>
+      </div>
+    </div>
+    <a href="/detect" class="ai-promo-btn">Check Now →</a>
+  </div>
+
+  <!-- ══ LATEST NEWS ════════════════════════════════════════════════════════ -->
+  <section class="section latest-section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="section-accent">🌐</span> Latest News
+      </h2>
+      <div class="category-pills">
+        <% Object.entries(categories).slice(0, 5).forEach(([slug, cat]) => { %>
+        <a href="/major/category/<%= slug %>" class="pill"><%= cat.icon %> <%= cat.label %></a>
+        <% }) %>
+      </div>
+    </div>
+
+    <% if (apiNews && apiNews.slice(5).length > 0) { %>
+    <div class="news-grid">
+      <% apiNews.slice(5).forEach(n => { %>
+      <a href="<%= n.url %>" target="_blank" rel="noopener" class="news-card">
+        <div class="news-card-img">
+          <% if (n.image) { %>
+          <img src="<%= n.image %>" alt="<%= n.title %>" loading="lazy"
+               onerror="this.parentElement.classList.add('no-img')" />
+          <% } else { %>
+          <div class="img-placeholder small"><span><%= n.source?.charAt(0) || 'N' %></span></div>
+          <% } %>
+          <span class="api-badge"><%= n.apiSource %></span>
+        </div>
+        <div class="news-card-body">
+          <span class="story-source"><%= n.source %></span>
+          <h3 class="news-card-title"><%= n.title %></h3>
+          <p class="news-card-desc"><%= (n.description || '').slice(0, 90) %>...</p>
+          <div class="news-card-footer">
+            <span class="news-date"><%= n.publishedAt %></span>
+            <span class="read-more">Read →</span>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% } else if (!apiNews || apiNews.length === 0) { %>
+    <div class="empty-state">
+      <span class="empty-icon">📰</span>
+      <p>No news loaded yet. Add API keys to your <code>.env</code> file.</p>
+      <p class="empty-sub">GNews, NewsData.io, or MediaStack — all free.</p>
+    </div>
+    <% } %>
+  </section>
+
+</div>

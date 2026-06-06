@@ -1,0 +1,96 @@
+
+
+<main class="admin-body">
+
+    <% if (typeof flashSuccess !== 'undefined' && flashSuccess) { %>
+      <div class="flash success" style="margin-bottom:20px;"><%= flashSuccess %></div>
+    <% } %>
+    <% if (typeof flashError !== 'undefined' && flashError) { %>
+      <div class="flash error" style="margin-bottom:20px;"><%= flashError %></div>
+    <% } %>
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Delete Requests</h1>
+        <p>Track your article deletion requests sent to admin</p>
+      </div>
+      <div class="page-header-actions">
+        <a href="/editor/articles" class="header-btn outline">← My Articles</a>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="card-header">
+        <div class="card-title">My Delete Requests</div>
+        <div class="card-subtitle"><%= typeof requests !== 'undefined' ? requests.length : 0 %> total requests</div>
+      </div>
+
+      <% if (typeof requests !== 'undefined' && requests.length > 0) { %>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Article</th>
+                <th>Reason</th>
+                <th>Article Status</th>
+                <th>Request Status</th>
+                <th>Requested</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% requests.forEach(r => { %>
+              <tr>
+                <td>
+                  <div class="article-cell">
+                    <div class="article-thumb">📰</div>
+                    <span class="article-title-text"><%= r.title %></span>
+                  </div>
+                </td>
+                <td style="max-width:200px;">
+                  <span class="text-sm text-muted"><%= r.reason || '— No reason provided' %></span>
+                </td>
+                <td>
+                  <span class="badge <%= r.article_status %>">
+                    <span class="badge-dot"></span>
+                    <%= r.article_status ? r.article_status.charAt(0).toUpperCase() + r.article_status.slice(1) : '—' %>
+                  </span>
+                </td>
+                <td>
+                  <% if (r.status === 'pending') { %>
+                    <span class="badge pending"><span class="badge-dot"></span>Awaiting Admin</span>
+                  <% } else if (r.status === 'approved') { %>
+                    <span class="badge published"><span class="badge-dot"></span>Approved — Deleted</span>
+                  <% } else { %>
+                    <span class="badge rejected"><span class="badge-dot"></span>Denied</span>
+                  <% } %>
+                </td>
+                <td class="text-sm text-muted">
+                  <%= r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—' %>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-icon">🗑️</div>
+          <div class="empty-title">No delete requests</div>
+          <div class="empty-text">When you request an article to be deleted, it will appear here for admin review.</div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Info card -->
+    <div class="admin-card" style="margin-top:20px;">
+      <div class="card-header"><div class="card-title">How Delete Requests Work</div></div>
+      <div style="padding:20px 24px;font-size:14px;color:var(--text-2);line-height:1.8;">
+        <p>1. You submit a delete request for one of your articles.</p>
+        <p>2. The admin reviews your request.</p>
+        <p>3. If approved, the article is permanently deleted.</p>
+        <p>4. If denied, the article remains published.</p>
+        <p style="margin-top:12px;color:var(--muted);font-size:13px;">Note: You can only delete articles you authored. Drafts can be deleted directly without admin approval.</p>
+      </div>
+    </div>
+
+  </main>

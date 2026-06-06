@@ -1,0 +1,195 @@
+<div class="page-wrap article-page">
+
+  <!-- Back nav -->
+  <div class="article-header">
+    <a href="/major/main" class="back-link">← Back to News</a>
+    <% if (article.category_slug) { %>
+    <a href="/major/category/<%= article.category_slug %>" class="back-link">
+      <%= article.category_name %> →
+    </a>
+    <% } %>
+  </div>
+
+  <!-- Category + date -->
+  <div class="article-meta-top">
+    <% if (article.category_name) { %>
+    <a href="/major/category/<%= article.category_slug %>" class="story-category">
+      <%= article.category_name %>
+    </a>
+    <% } %>
+    <span class="article-date">
+      <%= article.published_at
+          ? new Date(article.published_at).toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' })
+          : '' %>
+    </span>
+  </div>
+
+  <!-- Title -->
+  <h1 class="article-title"><%= article.title %></h1>
+
+  <!-- Summary / lead -->
+  <% if (article.summary) { %>
+  <p class="article-lead"><%= article.summary %></p>
+  <% } %>
+
+  <!-- Author bar -->
+  <div class="article-author-bar">
+    <div class="article-author-avatar">
+      <%= (article.author_first || 'E')[0] %>
+    </div>
+    <div class="article-author-info">
+      <div class="article-author-name">
+        <%= article.author_first %> <%= article.author_last %>
+        <% if (article.author_handle) { %>
+        <span class="author-handle">@<%= article.author_handle %></span>
+        <% } %>
+      </div>
+      <div class="article-author-role">Editor · NewsHub</div>
+    </div>
+    <% if (article.is_breaking) { %>
+    <span class="breaking-badge">🔴 BREAKING</span>
+    <% } %>
+  </div>
+
+  <!-- Hero image / video -->
+  <div class="article-media">
+    <% if (article.video_id) { %>
+    <div class="video-wrap">
+      <iframe
+        src="https://www.youtube.com/embed/<%= article.video_id %>"
+        title="<%= article.title %>"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+    </div>
+    <% } else if (article.cover_image_url) { %>
+    <img src="<%= article.cover_image_url %>"
+         alt="<%= article.title %>"
+         class="article-hero-img"
+         loading="lazy"
+         onerror="this.style.display='none'" />
+    <% } %>
+  </div>
+
+  <!-- Full content -->
+  <% if (article.content) { %>
+  <div class="article-body">
+    <%- article.content.replace(/\n/g, '<br/>') %>
+  </div>
+  <% } %>
+
+  <!-- Source link -->
+  <% if (article.source_url) { %>
+  <div class="article-source-link">
+    <span>Source:</span>
+    <a href="<%= article.source_url %>" target="_blank" rel="noopener">
+      <%= article.source_name || article.source_url %>
+    </a>
+  </div>
+  <% } %>
+
+  <!-- Tags -->
+  <% if (article.tags && article.tags.length > 0) { %>
+  <div class="article-tags">
+    <% article.tags.forEach(tag => { %>
+    <span class="article-tag">#<%= tag.name %></span>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <!-- Share + actions bar -->
+  <div class="article-actions">
+    <div class="article-stats">
+      <span class="article-stat">👁 <%= article.views || 0 %> views</span>
+      <span class="article-stat">❤️ <%= article.likes || 0 %> likes</span>
+    </div>
+    <div class="article-share">
+      <span class="share-label">Share:</span>
+      <a href="https://twitter.com/intent/tweet?text=<%= encodeURIComponent(article.title) %>&url=<%= encodeURIComponent('https://newshub.app/major/article?id=' + article.id) %>"
+         target="_blank" rel="noopener" class="share-btn share-twitter" title="Share on Twitter">𝕏</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent('https://newshub.app/major/article?id=' + article.id) %>"
+         target="_blank" rel="noopener" class="share-btn share-facebook" title="Share on Facebook">f</a>
+      <a href="https://wa.me/?text=<%= encodeURIComponent(article.title + ' — https://newshub.app/major/article?id=' + article.id) %>"
+         target="_blank" rel="noopener" class="share-btn share-whatsapp" title="Share on WhatsApp">W</a>
+      <button class="share-btn share-copy" onclick="copyArticleLink()" title="Copy link">🔗</button>
+    </div>
+  </div>
+
+  <!-- Article footer nav -->
+  <div class="article-footer">
+    <a href="/major/main" class="btn-back">← All News</a>
+    <% if (article.category_slug) { %>
+    <a href="/major/category/<%= article.category_slug %>" class="btn-back">
+      More <%= article.category_name %> →
+    </a>
+    <% } %>
+  </div>
+
+  <!-- ══ COMMENTS ══════════════════════════════════════════════════════════ -->
+  <div class="comments-section">
+    <h2 class="comments-title">
+      💬 Comments
+      <span class="comments-count"><%= (comments || []).length %></span>
+    </h2>
+
+    <!-- Add comment form -->
+    <% if (typeof user !== 'undefined' && user) { %>
+    <form action="/major/article/<%= article.id %>/comment" method="POST" class="comment-form">
+      <div class="comment-form-top">
+        <div class="comment-form-avatar">
+          <%= (user.first_name || 'U')[0].toUpperCase() %>
+        </div>
+        <textarea name="content" placeholder="Share your thoughts..." rows="3"
+                  class="comment-input" required maxlength="1000"></textarea>
+      </div>
+      <div class="comment-form-footer">
+        <span class="comment-char-hint">Max 1000 characters</span>
+        <button type="submit" class="btn-primary btn-sm">Post Comment</button>
+      </div>
+    </form>
+    <% } else { %>
+    <div class="comment-login-prompt">
+      <a href="/auth/login">Log in</a> to join the conversation.
+    </div>
+    <% } %>
+
+    <!-- Comments list -->
+    <div class="comments-list">
+      <% if (comments && comments.length > 0) { %>
+      <% comments.forEach(c => { %>
+      <div class="comment-item">
+        <div class="comment-avatar">
+          <%= (c.user_first || 'U')[0].toUpperCase() %>
+        </div>
+        <div class="comment-body">
+          <div class="comment-meta">
+            <span class="comment-author"><%= c.user_first %> <%= c.user_last %></span>
+            <span class="comment-role-tag <%= c.user_role %>"><%= c.user_role %></span>
+            <span class="comment-date">
+              <%= c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '' %>
+            </span>
+          </div>
+          <p class="comment-text"><%= c.content %></p>
+        </div>
+      </div>
+      <% }) %>
+      <% } else { %>
+      <div class="no-comments">
+        <span>💬</span>
+        <p>No comments yet. Be the first to share your thoughts!</p>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function copyArticleLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    const btn = document.querySelector('.share-copy');
+    if (btn) { btn.textContent = '✓'; setTimeout(() => btn.textContent = '🔗', 2000); }
+  });
+}
+</script>

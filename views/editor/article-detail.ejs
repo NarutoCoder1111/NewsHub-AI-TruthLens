@@ -1,0 +1,269 @@
+
+<!-- ════════ MAIN ════════ -->
+
+
+  <main class="admin-body">
+
+    <% if (flashSuccess) { %>
+      <div class="flash success" style="margin-bottom:20px;">
+        <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        <%= flashSuccess %>
+      </div>
+    <% } %>
+    <% if (flashError) { %>
+      <div class="flash error" style="margin-bottom:20px;">
+        <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+        <%= flashError %>
+      </div>
+    <% } %>
+
+    <div class="content-grid">
+
+      <!-- Left: Article content -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Article header card -->
+        <div class="admin-card">
+          <div style="padding:28px 32px;">
+
+            <!-- Status + category -->
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+              <span class="badge <%= article.status %>">
+                <span class="badge-dot"></span>
+                <%= article.status.charAt(0).toUpperCase() + article.status.slice(1) %>
+              </span>
+              <% if (article.category_name) { %>
+                <span class="badge draft"><%= article.category_name %></span>
+              <% } %>
+              <% if (article.is_breaking) { %>
+                <span class="badge" style="background:#FDEDEC;color:var(--red);">🔴 Breaking</span>
+              <% } %>
+              <% if (article.is_featured) { %>
+                <span class="badge" style="background:var(--yellow-bg);color:var(--yellow);">⭐ Featured</span>
+              <% } %>
+              <% if (article.video_id) { %>
+                <span class="badge" style="background:#fce4e4;color:#c0392b;">▶ YouTube</span>
+              <% } %>
+            </div>
+
+            <h1 style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;line-height:1.3;margin-bottom:16px;">
+              <%= article.title %>
+            </h1>
+
+            <% if (article.summary) { %>
+              <p style="font-size:15px;color:var(--muted);line-height:1.7;margin-bottom:20px;border-left:3px solid var(--red);padding-left:16px;">
+                <%= article.summary %>
+              </p>
+            <% } %>
+
+            <!-- Meta row -->
+            <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding-top:16px;border-top:1px solid var(--border);">
+              <span>📅 Created: <strong><%= new Date(article.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %></strong></span>
+              <% if (article.published_at) { %>
+                <span>🚀 Published: <strong><%= new Date(article.published_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %></strong></span>
+              <% } %>
+              <span>👁 Views: <strong><%= article.views || 0 %></strong></span>
+              <span>❤️ Likes: <strong><%= article.likes || 0 %></strong></span>
+              <span>💬 Comments: <strong><%= comments.length %></strong></span>
+            </div>
+          </div>
+
+          <!-- Cover image -->
+          <% if (article.cover_image_url) { %>
+            <div style="padding:0 32px 28px;">
+              <img src="<%= article.cover_image_url %>" alt="Cover"
+                style="width:100%;max-height:340px;object-fit:cover;border-radius:var(--radius-sm);"/>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- YouTube Video -->
+        <% if (article.video_id) { %>
+          <div class="admin-card">
+            <div class="card-header">
+              <div class="card-title">▶ Attached YouTube Video</div>
+              <a href="https://www.youtube.com/watch?v=<%= article.video_id %>" target="_blank" class="card-action">Open on YouTube →</a>
+            </div>
+            <div style="padding:20px 24px;">
+              <div class="yt-preview">
+                <iframe
+                  src="https://www.youtube.com/embed/<%= article.video_id %>"
+                  allowfullscreen
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
+                </iframe>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-top:8px;">Video ID: <code style="background:var(--bg);padding:2px 6px;border-radius:4px;"><%= article.video_id %></code></div>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- Article body -->
+        <div class="admin-card">
+          <div class="card-header"><div class="card-title">Article Content</div></div>
+          <div style="padding:24px 32px;font-size:15px;line-height:1.85;color:var(--text-2);">
+            <%- article.content.replace(/\n/g, '<br/>') %>
+          </div>
+        </div>
+
+        <!-- Rejection note if rejected -->
+        <% if (article.status === 'rejected' && article.rejection_note) { %>
+          <div class="admin-card" style="border:1.5px solid #F5B7B1;">
+            <div style="padding:20px 24px;">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                <svg viewBox="0 0 24 24" width="20" fill="none" stroke="var(--red)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span style="font-weight:700;color:var(--red);font-size:15px;">Admin Rejection Note</span>
+              </div>
+              <p style="font-size:14px;color:var(--text-2);line-height:1.6;"><%= article.rejection_note %></p>
+              <div style="margin-top:14px;">
+                <a href="/editor/articles/<%= article.id %>/edit" class="header-btn primary" style="display:inline-flex;">
+                  Edit & Resubmit →
+                </a>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <!-- Comments -->
+        <div class="admin-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Comments</div>
+              <div class="card-subtitle"><%= comments.length %> comment<%= comments.length !== 1 ? 's' : '' %> on this article</div>
+            </div>
+          </div>
+
+          <% if (comments.length > 0) { %>
+            <div class="comment-thread">
+              <%
+                const topLevel = comments.filter(c => !c.parent_id);
+                const replies  = comments.filter(c => c.parent_id);
+              %>
+              <% topLevel.forEach(c => { %>
+                <div class="comment-item">
+                  <div class="comment-avatar <%= c.user_role %>">
+                    <%= c.user_first ? c.user_first.charAt(0).toUpperCase() : 'U' %>
+                  </div>
+                  <div class="comment-body">
+                    <div class="comment-meta">
+                      <span class="comment-author"><%= c.user_first %> <%= c.user_last %></span>
+                      <span class="badge <%= c.user_role %>" style="padding:2px 7px;font-size:10px;"><%= c.user_role %></span>
+                      <% if (c.is_flagged) { %><span class="flagged-tag">⚑ Flagged</span><% } %>
+                      <span class="comment-time"><%= new Date(c.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></span>
+                    </div>
+                    <div class="comment-content"><%= c.content %></div>
+                  </div>
+                </div>
+
+                <!-- Replies to this comment -->
+                <% replies.filter(r => r.parent_id === c.id).forEach(r => { %>
+                  <div class="comment-item reply">
+                    <div class="comment-avatar <%= r.user_role %>">
+                      <%= r.user_first ? r.user_first.charAt(0).toUpperCase() : 'U' %>
+                    </div>
+                    <div class="comment-body">
+                      <div class="comment-meta">
+                        <span class="comment-author"><%= r.user_first %> <%= r.user_last %></span>
+                        <span class="badge <%= r.user_role %>" style="padding:2px 7px;font-size:10px;"><%= r.user_role %></span>
+                        <span class="comment-time"><%= new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %></span>
+                      </div>
+                      <div class="comment-content"><%= r.content %></div>
+                    </div>
+                  </div>
+                <% }) %>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <div class="empty-state" style="padding:40px 24px;">
+              <div class="empty-icon">💬</div>
+              <div class="empty-title">No comments yet</div>
+              <div class="empty-text">Comments from readers will appear here once your article is published.</div>
+            </div>
+          <% } %>
+        </div>
+
+      </div>
+
+      <!-- Right sidebar -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <!-- Article actions -->
+        <div class="admin-card">
+          <div class="card-header"><div class="card-title">Actions</div></div>
+          <div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;">
+            <% if (['draft','rejected'].includes(article.status)) { %>
+              <a href="/editor/articles/<%= article.id %>/edit" class="btn-primary" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;font-size:14px;">
+                ✏️ Edit Article
+              </a>
+            <% } %>
+            <% if (article.status === 'draft') { %>
+              <form action="/editor/articles/<%= article.id %>/update" method="POST">
+                <input type="hidden" name="title" value="<%= article.title %>"/>
+                <input type="hidden" name="content" value="<%= article.content %>"/>
+                <input type="hidden" name="status" value="pending"/>
+                <button type="submit" style="width:100%;padding:12px;border-radius:10px;background:var(--green);color:#fff;border:none;font-weight:600;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;">
+                  🚀 Submit for Review
+                </button>
+              </form>
+            <% } %>
+            <% if (article.status !== 'deleted') { %>
+              <button onclick=`requestDelete('<%= article.id %>','<%= article.title.replace(/'/g,`\\'`) %>')`
+                style=`width:100%;padding:12px;border-radius:10px;background:#FDEDEC;color:var(--red);border:1.5px solid #F5B7B1;font-weight:600;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;`>
+                🗑️ Request Deletion
+              </button>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Article stats -->
+        <div class="admin-card">
+          <div class="card-header"><div class="card-title">Article Stats</div></div>
+          <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;color:var(--muted);">👁 Views</span>
+              <span style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;"><%= article.views || 0 %></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;color:var(--muted);">❤️ Likes</span>
+              <span style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;"><%= article.likes || 0 %></span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;color:var(--muted);">💬 Comments</span>
+              <span style="font-size:18px;font-weight:700;font-family:'Playfair Display',serif;"><%= comments.length %></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Article info -->
+        <div class="admin-card">
+          <div class="card-header"><div class="card-title">Article Info</div></div>
+          <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;font-size:13px;">
+            <div>
+              <div style="color:var(--muted);margin-bottom:3px;">Category</div>
+              <div style="font-weight:500;"><%= article.category_name || '—' %></div>
+            </div>
+            <div>
+              <div style="color:var(--muted);margin-bottom:3px;">Status</div>
+              <span class="badge <%= article.status %>"><%= article.status %></span>
+            </div>
+            <% if (article.source_name) { %>
+              <div>
+                <div style="color:var(--muted);margin-bottom:3px;">Source</div>
+                <div style="font-weight:500;"><%= article.source_name %></div>
+              </div>
+            <% } %>
+            <div>
+              <div style="color:var(--muted);margin-bottom:3px;">Created</div>
+              <div style="font-weight:500;"><%= new Date(article.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %></div>
+            </div>
+            <% if (article.updated_at && article.updated_at !== article.created_at) { %>
+              <div>
+                <div style="color:var(--muted);margin-bottom:3px;">Last Updated</div>
+                <div style="font-weight:500;"><%= new Date(article.updated_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %></div>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>

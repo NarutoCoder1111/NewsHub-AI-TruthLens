@@ -1,0 +1,244 @@
+
+<% pageTitle = 'Article Detail'; activePage = 'articles'; %>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1><%= article.title %></h1>
+    <p>
+      By <%= article.author_first %> <%= article.author_last %>
+      <% if (article.category_name) { %> · <%= article.category_name %><% } %>
+      · <%= article.created_at ? new Date(article.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) : '' %>
+    </p>
+  </div>
+  <div class="page-header-actions">
+    <a href="/admin/articles/<%= article.id %>/edit" class="header-btn outline">Edit Article</a>
+    <% if (article.status === 'pending') { %>
+      <form action="/admin/articles/<%= article.id %>/approve" method="POST" style="display:inline;">
+        <button type="submit" class="header-btn primary">✓ Approve</button>
+      </form>
+    <% } %>
+    <a href="/admin/articles" class="header-btn outline">← Back</a>
+  </div>
+</div>
+
+<div class="content-grid">
+
+  <!-- Left: Article content -->
+  <div>
+
+    <!-- Status & Meta card -->
+    <div class="admin-card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div class="card-title">Article Status</div>
+        <span class="badge <%= article.status %>">
+          <span class="badge-dot"></span>
+          <%= article.status.charAt(0).toUpperCase() + article.status.slice(1) %>
+        </span>
+      </div>
+      <div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+        <div>
+          <div class="stat-label">Views</div>
+          <div style="font-size:24px;font-weight:700;color:var(--text);"><%= article.views || 0 %></div>
+        </div>
+        <div>
+          <div class="stat-label">Likes</div>
+          <div style="font-size:24px;font-weight:700;color:var(--text);"><%= article.likes || 0 %></div>
+        </div>
+        <div>
+          <div class="stat-label">Comments</div>
+          <div style="font-size:24px;font-weight:700;color:var(--text);"><%= comments.length || 0 %></div>
+        </div>
+      </div>
+      <% if (article.status === 'rejected' && article.rejection_note) { %>
+        <div style="padding:16px 24px;background:#FDEDEC;border-top:1px solid var(--border);">
+          <div style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:4px;">Rejection Note</div>
+          <div style="font-size:14px;color:var(--text-2);"><%= article.rejection_note %></div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Cover image -->
+    <% if (article.cover_image_url) { %>
+      <div class="admin-card" style="margin-bottom:20px;overflow:hidden;">
+        <img src="<%= article.cover_image_url %>" alt="Cover" style="width:100%;max-height:300px;object-fit:cover;" />
+      </div>
+    <% } %>
+
+    <!-- Summary -->
+    <% if (article.summary) { %>
+      <div class="admin-card" style="margin-bottom:20px;">
+        <div class="card-header"><div class="card-title">Summary</div></div>
+        <div style="padding:20px 24px;font-size:15px;color:var(--text-2);line-height:1.7;font-style:italic;">
+          <%= article.summary %>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Content -->
+    <div class="admin-card" style="margin-bottom:20px;">
+      <div class="card-header"><div class="card-title">Content</div></div>
+      <div style="padding:20px 24px;font-size:15px;color:var(--text-2);line-height:1.8;">
+        <%- article.content %>
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="admin-card">
+      <div class="card-header">
+        <div class="card-title">Comments (<%= comments.length %>)</div>
+        <a href="/admin/comments?article=<%= article.id %>" class="card-action">Manage →</a>
+      </div>
+      <% if (comments.length > 0) { %>
+        <% comments.forEach(comment => { %>
+          <div class="comment-card">
+            <div class="comment-header">
+              <div class="comment-user">
+                <div class="user-avatar-sm"><%= comment.user_first ? comment.user_first.charAt(0) : 'U' %></div>
+                <div>
+                  <div class="user-name"><%= comment.user_first %> <%= comment.user_last %></div>
+                  <div class="user-email"><%= new Date(comment.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <% if (comment.is_flagged) { %><span class="flagged-tag">⚑ Flagged</span><% } %>
+                <% if (!comment.is_approved) { %><span class="badge draft">Hidden</span><% } %>
+              </div>
+            </div>
+            <div class="comment-text"><%= comment.content %></div>
+            <div class="table-actions">
+              <form action="/admin/comments/<%= comment.id %>/toggle" method="POST" style="display:inline;">
+                <button type="submit" class="action-btn" title="<%= comment.is_approved ? 'Hide' : 'Show' %>">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </form>
+              <% if (comment.is_flagged) { %>
+                <form action="/admin/comments/<%= comment.id %>/unflag" method="POST" style="display:inline;">
+                  <button type="submit" class="action-btn" title="Unflag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                  </button>
+                </form>
+              <% } %>
+              <button class="action-btn danger" title="Delete"
+                onclick="confirmDelete('<%= comment.id %>','this comment','/admin/comments/<%= comment.id %>/delete')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+              </button>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="empty-state"><div class="empty-icon">💬</div><div class="empty-title">No comments yet</div></div>
+      <% } %>
+    </div>
+
+  </div>
+
+  <!-- Right: Meta sidebar -->
+  <div class="widget-stack">
+
+    <!-- Author card -->
+    <div class="admin-card">
+      <div class="card-header"><div class="card-title">Author</div></div>
+      <div style="padding:20px 24px;">
+        <div class="user-cell" style="margin-bottom:16px;">
+          <div class="editor-avatar" style="width:48px;height:48px;font-size:18px;">
+            <%= article.author_first ? article.author_first.charAt(0).toUpperCase() : 'E' %>
+          </div>
+          <div>
+            <div class="user-name"><%= article.author_first %> <%= article.author_last %></div>
+            <div class="user-email"><%= article.author_email %></div>
+            <% if (article.editor_handle) { %>
+              <div style="font-size:12px;color:var(--red);margin-top:2px;">@<%= article.editor_handle %></div>
+            <% } %>
+          </div>
+        </div>
+        <a href="/admin/editors/<%= article.author_id %>" class="header-btn outline w-full" style="justify-content:center;">View Profile</a>
+      </div>
+    </div>
+
+    <!-- Details card -->
+    <div class="admin-card">
+      <div class="card-header"><div class="card-title">Details</div></div>
+      <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <div class="stat-label">Category</div>
+          <div style="font-size:14px;color:var(--text);"><%= article.category_name || '—' %></div>
+        </div>
+        <div>
+          <div class="stat-label">Created</div>
+          <div style="font-size:14px;color:var(--text);"><%= article.created_at ? new Date(article.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) : '—' %></div>
+        </div>
+        <% if (article.published_at) { %>
+          <div>
+            <div class="stat-label">Published</div>
+            <div style="font-size:14px;color:var(--text);"><%= new Date(article.published_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %></div>
+          </div>
+        <% } %>
+        <% if (article.reviewer_first) { %>
+          <div>
+            <div class="stat-label">Reviewed By</div>
+            <div style="font-size:14px;color:var(--text);"><%= article.reviewer_first %> <%= article.reviewer_last %></div>
+          </div>
+        <% } %>
+        <div>
+          <div class="stat-label">Flags</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+            <span class="badge <%= article.is_breaking ? 'rejected' : 'draft' %>">Breaking: <%= article.is_breaking ? 'Yes' : 'No' %></span>
+            <span class="badge <%= article.is_featured ? 'published' : 'draft' %>">Featured: <%= article.is_featured ? 'Yes' : 'No' %></span>
+          </div>
+        </div>
+        <% if (article.source_name) { %>
+          <div>
+            <div class="stat-label">Source</div>
+            <div style="font-size:14px;"><%= article.source_name %> <% if (article.source_url) { %>· <a href="<%= article.source_url %>" target="_blank" style="color:var(--red);">Link</a><% } %></div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Actions card -->
+    <div class="admin-card">
+      <div class="card-header"><div class="card-title">Actions</div></div>
+      <div style="padding:20px 24px;display:flex;flex-direction:column;gap:10px;">
+        <% if (article.status === 'pending') { %>
+          <form action="/admin/articles/<%= article.id %>/approve" method="POST">
+            <button type="submit" class="header-btn primary w-full" style="justify-content:center;width:100%;">✓ Approve & Publish</button>
+          </form>
+          <button class="header-btn outline w-full" style="justify-content:center;width:100%;"
+            onclick="document.getElementById('rejectModal').classList.add('open')">✗ Reject</button>
+        <% } %>
+        <form action="/admin/articles/<%= article.id %>/toggle-breaking" method="POST">
+          <button type="submit" class="header-btn outline w-full" style="justify-content:center;width:100%;">
+            <%= article.is_breaking ? '🔥 Remove Breaking' : '🔥 Mark as Breaking' %>
+          </button>
+        </form>
+        <form action="/admin/articles/<%= article.id %>/toggle-featured" method="POST">
+          <button type="submit" class="header-btn outline w-full" style="justify-content:center;width:100%;">
+            <%= article.is_featured ? '⭐ Unfeature' : '⭐ Mark as Featured' %>
+          </button>
+        </form>
+        <button class="header-btn outline w-full" style="justify-content:center;width:100%;color:var(--red);border-color:var(--red);"
+          onclick=`confirmDelete('<%= article.id %>','<%= article.title.replace(/'/g, "\\'") %>','/admin/articles/<%= article.id %>/delete')">
+          🗑 Delete Article
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Reject Modal -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal">
+    <div class="modal-title">Reject Article</div>
+    <form action="/admin/articles/<%= article.id %>/reject" method="POST">
+      <div class="modal-body">
+        <p style="margin-bottom:12px;">Optionally provide a reason for rejection:</p>
+        <textarea name="rejection_note" class="form-input" style="min-height:100px;" placeholder="Reason for rejection..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn cancel" onclick="document.getElementById('rejectModal').classList.remove('open')">Cancel</button>
+        <button type="submit" class="modal-btn confirm-delete">Reject</button>
+      </div>
+    </form>
+  </div>
+</div>

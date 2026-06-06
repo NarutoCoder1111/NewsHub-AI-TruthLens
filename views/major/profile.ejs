@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — NewsHub</title>
+  <link rel="stylesheet" href="/css/newshub.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+  <style>
+    .profile-form-group { margin-bottom: 20px; }
+    .profile-form-group label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: var(--text); margin-bottom: 7px;
+    }
+    .profile-form-group input,
+    .profile-form-group select,
+    .profile-form-group textarea {
+      width: 100%; padding: 12px 16px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      background: var(--input-bg); font-family: 'DM Sans', sans-serif;
+      font-size: 15px; color: var(--text); transition: var(--transition); outline: none;
+    }
+    .profile-form-group input:focus,
+    .profile-form-group select:focus,
+    .profile-form-group textarea:focus {
+      border-color: var(--red); background: #fff;
+      box-shadow: 0 0 0 3px rgba(192,57,43,0.10);
+    }
+    .profile-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .save-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 28px; background: var(--red); color: #fff;
+      border: none; border-radius: 10px; font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 600; cursor: pointer; transition: var(--transition);
+    }
+    .save-btn:hover { background: var(--red-dark); box-shadow: 0 4px 16px rgba(192,57,43,0.3); }
+    .danger-zone {
+      border: 1.5px solid #F5B7B1; border-radius: 12px;
+      padding: 24px; background: #FDEDEC; margin-top: 24px;
+    }
+    .danger-zone h3 { color: var(--red); font-size: 16px; margin-bottom: 8px; }
+    .danger-zone p { font-size: 14px; color: #922B21; margin-bottom: 16px; line-height:1.6; }
+    .notif-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 0; border-bottom: 1px solid var(--border);
+    }
+    .notif-toggle:last-child { border-bottom: none; }
+    .notif-info { flex: 1; }
+    .notif-title { font-size: 14px; font-weight: 600; color: var(--text); }
+    .notif-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .toggle-switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; margin-left: 16px; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0; background: var(--border);
+      border-radius: 24px; cursor: pointer; transition: var(--transition);
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute; width: 18px; height: 18px;
+      left: 3px; top: 3px; background: #fff; border-radius: 50%;
+      transition: var(--transition);
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--red); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(20px); }
+    .section-panel { display: none; }
+    .section-panel.active { display: block; }
+    @media (max-width: 600px) {
+      .profile-form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="profile-wrapper">
+
+  <!-- Navbar -->
+  <nav class="profile-nav">
+    <a href="/main" class="nav-brand">
+      <div class="nav-brand-icon">N</div>
+      <div class="nav-brand-name">News<span>Hub</span></div>
+    </a>
+    <div class="nav-actions">
+      <% if (user.role === 'editor') { %>
+        <a href="/editor/dashboard" class="nav-btn outline">Editor Dashboard</a>
+      <% } %>
+      <% if (user.role === 'admin') { %>
+        <a href="/admin/dashboard" class="nav-btn outline">Admin Panel</a>
+      <% } %>
+      <a href="/main" class="nav-btn outline">← News</a>
+      <a href="/auth/logout" class="nav-btn danger">Sign Out</a>
+    </div>
+  </nav>
+
+  <!-- Flash -->
+  <% if (success) { %>
+    <div style="max-width:1000px;margin:20px auto 0;padding:0 24px;">
+      <div class="flash success"><%= success %></div>
+    </div>
+  <% } %>
+  <% if (error) { %>
+    <div style="max-width:1000px;margin:20px auto 0;padding:0 24px;">
+      <div class="flash error"><%= error %></div>
+    </div>
+  <% } %>
+
+  <div class="profile-container">
+
+    <!-- Sidebar -->
+    <div class="profile-sidebar">
+
+      <div class="profile-avatar-card">
+        <div class="avatar-circle">
+          <%= user.first_name ? user.first_name.charAt(0).toUpperCase() : 'U' %>
+        </div>
+        <div class="avatar-name"><%= user.first_name %> <%= user.last_name %></div>
+        <div class="avatar-email"><%= user.email %></div>
+        <div class="avatar-role"><%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %></div>
+        <% if (user.email_verified) { %>
+          <div class="badge verified" style="margin-top:10px;">✓ Email Verified</div>
+        <% } else { %>
+          <div class="badge unverified" style="margin-top:10px;">✗ Not Verified</div>
+        <% } %>
+      </div>
+
+      <div class="profile-nav-links">
+        <a href="#" class="profile-nav-link active" onclick="switchSection(event, this, 'section-info')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile Info
+        </a>
+        <a href="#" class="profile-nav-link" onclick="switchSection(event, this, 'section-security')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Security
+        </a>
+        <a href="#" class="profile-nav-link" onclick="switchSection(event, this, 'section-notifications')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Notifications
+        </a>
+        <% if (user.role === 'editor') { %>
+          <a href="#" class="profile-nav-link" onclick="switchSection(event, this, 'section-editor')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Editor Profile
+          </a>
+        <% } %>
+      </div>
+
+    </div>
+
+    <!-- Main Content -->
+    <div class="profile-main">
+
+      <!-- ── PROFILE INFO ── -->
+      <div id="section-info" class="section-panel active">
+        <div class="profile-card">
+          <div class="profile-card-header">
+            <div>
+              <div class="profile-card-title">Personal Information</div>
+              <div class="profile-card-subtitle">Update your name, email and role</div>
+            </div>
+          </div>
+          <form action="/profile/update-info" method="POST">
+            <div class="profile-form-row">
+              <div class="profile-form-group">
+                <label>First Name</label>
+                <input type="text" name="firstName" value="<%= user.first_name %>" required />
+              </div>
+              <div class="profile-form-group">
+                <label>Last Name</label>
+                <input type="text" name="lastName" value="<%= user.last_name %>" required />
+              </div>
+            </div>
+            <div class="profile-form-group">
+              <label>Email Address</label>
+              <input type="email" name="email" value="<%= user.email %>" required />
+            </div>
+            <% if (user.role !== 'admin') { %>
+              <div class="profile-form-group">
+                <label>Account Type</label>
+                <select name="role">
+                  <option value="reader" <%= user.role === 'reader' ? 'selected' : '' %>>Reader — Browse and save articles</option>
+                  <option value="editor" <%= user.role === 'editor' ? 'selected' : '' %>>Editor — Publish and manage articles</option>
+                </select>
+              </div>
+            <% } %>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="save-btn">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ── SECURITY ── -->
+      <div id="section-security" class="section-panel">
+        <div class="profile-card">
+          <div class="profile-card-header">
+            <div>
+              <div class="profile-card-title">Change Password</div>
+              <div class="profile-card-subtitle">Keep your account secure with a strong password</div>
+            </div>
+          </div>
+          <% if (!user.password) { %>
+            <div class="flash error" style="margin-bottom:20px;">
+              Your account uses Google sign-in. Password cannot be changed here.
+            </div>
+          <% } else { %>
+            <form action="/profile/update-password" method="POST">
+              <div class="profile-form-group">
+                <label>Current Password</label>
+                <input type="password" name="currentPassword" required placeholder="••••••••" />
+              </div>
+              <div class="profile-form-group">
+                <label>New Password</label>
+                <input type="password" name="newPassword" required placeholder="••••••••" minlength="8" />
+              </div>
+              <div class="profile-form-group">
+                <label>Confirm New Password</label>
+                <input type="password" name="confirmNewPassword" required placeholder="••••••••" />
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="save-btn">Update Password</button>
+              </div>
+            </form>
+          <% } %>
+
+          <div class="danger-zone">
+            <h3>⚠️ Danger Zone</h3>
+            <p>Once you delete your account, all your data will be permanently removed. This action cannot be undone.</p>
+            <button class="save-btn" style="background:#922B21;" onclick="alert('Please contact support to delete your account.')">
+              Delete My Account
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NOTIFICATIONS ── -->
+      <div id="section-notifications" class="section-panel">
+        <div class="profile-card">
+          <div class="profile-card-header">
+            <div>
+              <div class="profile-card-title">Notification Preferences</div>
+              <div class="profile-card-subtitle">Choose what you want to be notified about</div>
+            </div>
+          </div>
+          <form action="/profile/update-notifications" method="POST">
+            <div class="notif-toggle">
+              <div class="notif-info">
+                <div class="notif-title">Breaking News Alerts</div>
+                <div class="notif-desc">Instant alerts for major stories as they happen</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" name="notif_breaking" value="on" <%= user.notif_breaking ? 'checked' : '' %> />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="notif-toggle">
+              <div class="notif-info">
+                <div class="notif-title">Daily Digest</div>
+                <div class="notif-desc">A curated morning summary of top stories</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" name="notif_digest" value="on" <%= user.notif_digest ? 'checked' : '' %> />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="notif-toggle">
+              <div class="notif-info">
+                <div class="notif-title">Personalised Recommendations</div>
+                <div class="notif-desc">Articles picked based on your reading history</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" name="notif_recommendations" value="on" <%= user.notif_recommendations ? 'checked' : '' %> />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="notif-toggle">
+              <div class="notif-info">
+                <div class="notif-title">Newsletter</div>
+                <div class="notif-desc">Weekly newsletter with top stories and highlights</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" name="notif_newsletter" value="on" <%= user.notif_newsletter ? 'checked' : '' %> />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:24px;">
+              <button type="submit" class="save-btn">Save Preferences</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ── EDITOR PROFILE (only for editors) ── -->
+      <% if (user.role === 'editor') { %>
+        <div id="section-editor" class="section-panel">
+          <div class="profile-card">
+            <div class="profile-card-header">
+              <div>
+                <div class="profile-card-title">Editor Profile</div>
+                <div class="profile-card-subtitle">Your public editor profile visible to readers</div>
+              </div>
+            </div>
+            <form action="/profile/update-info" method="POST">
+              <input type="hidden" name="firstName" value="<%= user.first_name %>" />
+              <input type="hidden" name="lastName" value="<%= user.last_name %>" />
+              <input type="hidden" name="email" value="<%= user.email %>" />
+              <input type="hidden" name="role" value="editor" />
+              <div class="profile-form-group">
+                <label>Editor Handle</label>
+                <input type="text" name="editor_handle"
+                  value="<%= user.editor_handle || '' %>"
+                  placeholder="@yourhandle" />
+                <div style="font-size:12px;color:var(--muted);margin-top:6px;">Unique handle shown on your articles. Letters, numbers, underscores only.</div>
+              </div>
+              <div class="profile-form-group">
+                <label>Bio</label>
+                <textarea name="bio" rows="4" placeholder="Tell readers about yourself..."><%= user.bio || '' %></textarea>
+              </div>
+              <div class="profile-form-group">
+                <label>Avatar URL</label>
+                <input type="url" name="avatar_url" value="<%= user.avatar_url || '' %>" placeholder="https://..." />
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="save-btn">Save Editor Profile</button>
+              </div>
+            </form>
+
+            <!-- Quick links -->
+            <div style="margin-top:28px;padding-top:20px;border-top:1px solid var(--border);">
+              <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:14px;text-transform:uppercase;letter-spacing:0.08em;">Quick Links</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="/editor/dashboard" class="nav-btn outline">My Dashboard</a>
+                <a href="/editor/articles" class="nav-btn outline">My Articles</a>
+                <a href="/editor/articles/new" class="nav-btn outline">Write Article</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function switchSection(event, link, sectionId) {
+  event.preventDefault();
+  document.querySelectorAll('.profile-nav-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  link.classList.add('active');
+  document.getElementById(sectionId).classList.add('active');
+}
+
+// Auto-switch to section based on hash
+window.addEventListener('DOMContentLoaded', () => {
+  const hash = window.location.hash;
+  if (hash) {
+    const sectionId = hash.replace('#', '');
+    const panel = document.getElementById(sectionId);
+    if (panel) {
+      document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.profile-nav-link').forEach(l => l.classList.remove('active'));
+      panel.classList.add('active');
+      const link = document.querySelector(`[onclick*="${sectionId}"]`);
+      if (link) link.classList.add('active');
+    }
+  }
+});
+</script>
+
+</body>
+</html>

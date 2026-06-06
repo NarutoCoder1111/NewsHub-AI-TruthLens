@@ -1,0 +1,93 @@
+
+<% pageTitle = 'Editors'; activePage = 'editors'; %>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Editors</h1>
+    <p><%= stats.totalEditors || 0 %> registered editors</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="card-header">
+    <div class="card-title">All Editors</div>
+  </div>
+
+  <% if (typeof editors !== 'undefined' && editors.length > 0) { %>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Editor</th>
+            <th>Handle</th>
+            <th>Articles</th>
+            <th>Published</th>
+            <th>Views</th>
+            <th>Likes</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% editors.forEach(editor => { %>
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="editor-avatar" style="width:36px;height:36px;font-size:14px;">
+                  <%= editor.first_name ? editor.first_name.charAt(0).toUpperCase() : 'E' %>
+                </div>
+                <div>
+                  <div class="user-name"><%= editor.first_name %> <%= editor.last_name %></div>
+                  <div class="user-email"><%= editor.email %></div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <% if (editor.editor_handle) { %>
+                <span style="font-size:13px;color:var(--red);">@<%= editor.editor_handle %></span>
+              <% } else { %>
+                <span class="text-muted text-sm">—</span>
+              <% } %>
+            </td>
+            <td class="text-sm"><%= editor.article_count || 0 %></td>
+            <td class="text-sm"><%= editor.published_count || 0 %></td>
+            <td class="text-sm"><%= editor.total_views || 0 %></td>
+            <td class="text-sm"><%= editor.total_likes || 0 %></td>
+            <td>
+              <span class="badge <%= editor.is_active ? 'active' : 'inactive' %>">
+                <span class="badge-dot"></span>
+                <%= editor.is_active ? 'Active' : 'Inactive' %>
+              </span>
+            </td>
+            <td>
+              <div class="table-actions">
+                <a href="/admin/editors/<%= editor.id %>" class="action-btn" title="View Profile">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </a>
+                <a href="/admin/users/<%= editor.id %>" class="action-btn" title="User Detail">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </a>
+                <form action="/admin/users/<%= editor.id %>/toggle-active" method="POST" style="display:inline;">
+                  <button type="submit" class="action-btn <%= editor.is_active ? 'danger' : 'success' %>" title="<%= editor.is_active ? 'Deactivate' : 'Activate' %>">
+                    <% if (editor.is_active) { %>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    <% } else { %>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    <% } %>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">✍️</div>
+      <div class="empty-title">No editors yet</div>
+      <div class="empty-text">Users who register as editors will appear here.</div>
+    </div>
+  <% } %>
+</div>

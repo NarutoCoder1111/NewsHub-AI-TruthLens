@@ -1,0 +1,197 @@
+<!-- ── Filters ──────────────────────────────────────────────────────────── -->
+<div style="padding:24px 32px 0;">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+
+    <!-- Status tabs -->
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="/editor/articles"
+         style="padding:7px 16px;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none;
+                background:<%= !activeStatus ? 'var(--red)' : 'var(--bg)' %>;
+                color:<%= !activeStatus ? '#fff' : 'var(--muted)' %>;
+                border:1.5px solid <%= !activeStatus ? 'var(--red)' : 'var(--border)' %>;">
+        All (<%= stats.total %>)
+      </a>
+      <% ['published','pending','draft','rejected'].forEach(s => { %>
+      <a href="/editor/articles?status=<%= s %>"
+         style="padding:7px 16px;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none;
+                background:<%= activeStatus === s ? 'var(--red)' : 'var(--bg)' %>;
+                color:<%= activeStatus === s ? '#fff' : 'var(--muted)' %>;
+                border:1.5px solid <%= activeStatus === s ? 'var(--red)' : 'var(--border)' %>;">
+        <%= s.charAt(0).toUpperCase() + s.slice(1) %> (<%= stats[s] || 0 %>)
+      </a>
+      <% }) %>
+    </div>
+
+    <a href="/editor/articles/new" class="header-btn primary"
+       style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;
+              background:var(--red);color:#fff;border-radius:10px;font-size:13px;
+              font-weight:600;text-decoration:none;">
+      + Write Article
+    </a>
+  </div>
+</div>
+
+<!-- ── Articles table ──────────────────────────────────────────────────── -->
+<div style="padding:0 32px 32px;">
+
+  <% if (articles && articles.length > 0) { %>
+  <div class="admin-card" style="overflow:hidden;">
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border);background:var(--bg);">
+            <th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;
+                       text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Title</th>
+            <th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;
+                       text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Category</th>
+            <th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;
+                       text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Status</th>
+            <th style="padding:12px 16px;text-align:center;font-size:11px;font-weight:700;
+                       text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Views</th>
+            <th style="padding:12px 16px;text-align:center;font-size:11px;font-weight:700;
+                       text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Comments</th>
+            <th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;
+                       text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Date</th>
+            <th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;
+                       text-transform:uppercase;letter-spacing:.06em;color:var(--muted);">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% articles.forEach(a => { %>
+          <tr style="border-bottom:1px solid var(--border);" class="table-row-hover">
+            <!-- Title -->
+            <td style="padding:14px 16px;max-width:320px;">
+              <a href="/editor/articles/<%= a.id %>"
+                 style="font-weight:600;color:var(--text);text-decoration:none;
+                        display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                <%= a.title %>
+              </a>
+              <% if (a.is_breaking) { %>
+                <span style="display:inline-block;margin-top:4px;padding:1px 7px;background:#FDEDEC;
+                             color:var(--red);border-radius:4px;font-size:10px;font-weight:700;">
+                  🔴 Breaking
+                </span>
+              <% } %>
+              <% if (a.is_featured) { %>
+                <span style="display:inline-block;margin-top:4px;padding:1px 7px;
+                             background:var(--yellow-bg,#fef9e7);color:var(--yellow,#d4a017);
+                             border-radius:4px;font-size:10px;font-weight:700;">
+                  ⭐ Featured
+                </span>
+              <% } %>
+            </td>
+
+            <!-- Category -->
+            <td style="padding:14px 16px;white-space:nowrap;">
+              <% if (a.category_name) { %>
+              <span class="badge draft" style="font-size:11px;"><%= a.category_name %></span>
+              <% } else { %>
+              <span style="color:var(--muted);font-size:13px;">—</span>
+              <% } %>
+            </td>
+
+            <!-- Status -->
+            <td style="padding:14px 16px;white-space:nowrap;">
+              <span class="badge <%= a.status %>">
+                <span class="badge-dot"></span>
+                <%= a.status.charAt(0).toUpperCase() + a.status.slice(1) %>
+              </span>
+            </td>
+
+            <!-- Views -->
+            <td style="padding:14px 16px;text-align:center;font-size:13px;color:var(--muted);">
+              👁 <%= a.views || 0 %>
+            </td>
+
+            <!-- Comments -->
+            <td style="padding:14px 16px;text-align:center;font-size:13px;color:var(--muted);">
+              💬 <%= a.comment_count || 0 %>
+            </td>
+
+            <!-- Date -->
+            <td style="padding:14px 16px;white-space:nowrap;font-size:12px;color:var(--muted);
+                       font-family:'JetBrains Mono',monospace;">
+              <%= a.created_at
+                  ? new Date(a.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
+                  : '—' %>
+            </td>
+
+            <!-- Actions -->
+            <td style="padding:14px 16px;white-space:nowrap;">
+              <div style="display:flex;gap:6px;align-items:center;">
+                <a href="/editor/articles/<%= a.id %>"
+                   style="padding:5px 12px;background:var(--bg);border:1px solid var(--border);
+                          border-radius:6px;font-size:12px;font-weight:500;color:var(--text);
+                          text-decoration:none;transition:all .15s;">
+                  View
+                </a>
+                <% if (['draft','rejected'].includes(a.status)) { %>
+                <a href="/editor/articles/<%= a.id %>/edit"
+                   style="padding:5px 12px;background:var(--bg);border:1px solid var(--border);
+                          border-radius:6px;font-size:12px;font-weight:500;color:var(--text);
+                          text-decoration:none;transition:all .15s;">
+                  Edit
+                </a>
+                <% } %>
+                <% if (a.status !== 'deleted') { %>
+                <button
+                  onclick="requestDelete('<%= a.id %>','<%= (a.title || '').replace(/'/g, "\\'") %>')"
+                  style="padding:5px 12px;background:#FDEDEC;border:1px solid #F5B7B1;
+                         border-radius:6px;font-size:12px;font-weight:500;color:var(--red);
+                         cursor:pointer;font-family:inherit;transition:all .15s;">
+                  Delete
+                </button>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <% if (totalPages > 1) { %>
+    <div style="padding:16px 20px;border-top:1px solid var(--border);
+                display:flex;justify-content:center;gap:6px;">
+      <% for (let i = 1; i <= totalPages; i++) { %>
+      <a href="/editor/articles?page=<%= i %>&status=<%= activeStatus || '' %>"
+         style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+                border-radius:6px;font-size:13px;text-decoration:none;
+                background:<%= currentPage === i ? 'var(--red)' : 'var(--bg)' %>;
+                color:<%= currentPage === i ? '#fff' : 'var(--muted)' %>;
+                border:1px solid <%= currentPage === i ? 'var(--red)' : 'var(--border)' %>;">
+        <%= i %>
+      </a>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+
+  <% } else { %>
+  <div class="admin-card">
+    <div class="empty-state" style="padding:60px 24px;">
+      <div class="empty-icon">📝</div>
+      <div class="empty-title">
+        <%= activeStatus ? 'No ' + activeStatus + ' articles' : 'No articles yet' %>
+      </div>
+      <div class="empty-text">
+        <%= activeStatus
+            ? 'You have no articles with this status.'
+            : 'Start writing your first article!' %>
+      </div>
+      <a href="/editor/articles/new"
+         style="display:inline-flex;align-items:center;gap:8px;margin-top:20px;
+                padding:10px 22px;background:var(--red);color:#fff;border-radius:10px;
+                font-size:14px;font-weight:600;text-decoration:none;">
+        + Write First Article
+      </a>
+    </div>
+  </div>
+  <% } %>
+
+</div>
+
+<style>
+.table-row-hover:hover td { background: var(--bg); }
+</style>

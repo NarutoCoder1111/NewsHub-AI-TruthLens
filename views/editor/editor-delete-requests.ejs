@@ -1,0 +1,88 @@
+
+<div class="admin-main">
+
+  <header class="admin-header">
+    <div class="header-left">
+      <button class="sidebar-toggle" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="header-title">Delete Requests</span>
+    </div>
+  </header>
+
+  <main class="admin-body">
+
+    <% if (flashSuccess) { %><div class="flash success" style="margin-bottom:20px;"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><%= flashSuccess %></div><% } %>
+    <% if (flashError) { %><div class="flash error" style="margin-bottom:20px;"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg><%= flashError %></div><% } %>
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>My Delete Requests</h1>
+        <p>Requests you have sent to admin to delete your articles.</p>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <% if (requests && requests.length > 0) { %>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Article</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Requested</th>
+                <th>Article Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% requests.forEach(r => { %>
+              <tr>
+                <td>
+                  <div class="article-title-text" style="max-width:240px;"><%= r.title %></div>
+                </td>
+                <td>
+                  <span style="font-size:13px;color:var(--muted);">
+                    <%= r.reason ? r.reason.slice(0,80) + (r.reason.length > 80 ? '…' : '') : '—' %>
+                  </span>
+                </td>
+                <td>
+                  <span class="badge <%= r.status === 'pending' ? 'pending' : r.status === 'approved' ? 'published' : 'rejected' %>">
+                    <span class="badge-dot"></span>
+                    <%= r.status.charAt(0).toUpperCase() + r.status.slice(1) %>
+                  </span>
+                </td>
+                <td class="text-sm text-muted">
+                  <%= new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %>
+                </td>
+                <td>
+                  <span class="badge <%= r.article_status %>"><%= r.article_status %></span>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state" style="padding:60px 24px;">
+          <div class="empty-icon">🗑️</div>
+          <div class="empty-title">No delete requests</div>
+          <div class="empty-text">
+            When you request deletion of an article, it appears here. Go to
+            <a href="/editor/articles" style="color:var(--red);">My Articles</a> to send a request.
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Info box -->
+    <div style="margin-top:20px;padding:16px 20px;background:var(--yellow-bg);border:1px solid #FAD7A0;border-radius:var(--radius-sm);font-size:14px;color:#784212;display:flex;gap:12px;">
+      <span style="font-size:20px;flex-shrink:0;">ℹ️</span>
+      <div>
+        <strong>How deletion works:</strong> When you request deletion of an article, the admin receives a notification and reviews it.
+        If approved, the article is permanently deleted. If denied, the article stays published.
+        You cannot delete articles directly — only admin can.
+      </div>
+    </div>
+
+  </main>

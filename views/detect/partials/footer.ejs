@@ -1,0 +1,39 @@
+<!-- ══ FOOTER ══════════════════════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-brand">
+      News<strong>Hub</strong> · TruthLens — AI-Powered Fake News Detector
+    </p>
+    <p class="footer-note">
+      Powered by Gemini 2.5 Flash · Groq Llama 3 · Local ML Model ·
+      Not a substitute for professional fact-checking
+    </p>
+  </div>
+</footer>
+
+<script src="/js/detect.js"></script>
+
+<script>
+// ── API health check ──────────────────────────────────────────────────────
+(async () => {
+  const badge = document.getElementById('apiBadge');
+  if (!badge) return;
+  try {
+    const res  = await fetch('/detect/api/health');
+    const data = await res.json();
+    if (data.gemini || data.groq || data.cohere) {
+      badge.className = 'api-status online';
+      badge.innerHTML = '<span class="api-dot"></span> AI Online';
+    } else {
+      badge.className = 'api-status';
+      badge.innerHTML = '<span class="api-dot"></span> ML Only';
+    }
+  } catch {
+    badge.className = 'api-status offline';
+    badge.innerHTML = '<span class="api-dot"></span> Offline';
+  }
+})();
+</script>
+
+</body>
+</html>

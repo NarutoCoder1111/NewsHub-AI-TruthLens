@@ -1,0 +1,199 @@
+
+<% pageTitle = 'User Detail'; activePage = 'users'; %>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1><%= targetUser.first_name %> <%= targetUser.last_name %></h1>
+    <p>
+      <%= targetUser.role.charAt(0).toUpperCase() + targetUser.role.slice(1) %> ·
+      Joined <%= targetUser.created_at ? new Date(targetUser.created_at).toLocaleDateString('en-IN',{month:'long',year:'numeric'}) : '—' %>
+    </p>
+  </div>
+  <div class="page-header-actions">
+    <a href="/admin/users" class="header-btn outline">← All Users</a>
+    <% if (targetUser.role === 'editor') { %>
+      <a href="/admin/editors/<%= targetUser.id %>" class="header-btn outline">Editor Profile</a>
+    <% } %>
+    <form action="/admin/users/<%= targetUser.id %>/toggle-active" method="POST" style="display:inline;">
+      <button type="submit" class="header-btn <%= targetUser.is_active ? 'outline' : 'primary' %>"
+        style`<%= targetUser.is_active ? 'color:var(--red);border-color:var(--red);' : '' %>`>
+        <%= targetUser.is_active ? 'Deactivate' : 'Activate' %>
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="content-grid">
+
+  <!-- Left: Articles & Comments -->
+  <div>
+
+    <!-- Articles -->
+    <div class="admin-card" style="margin-bottom:20px;">
+      <div class="card-header">
+        <div class="card-title">Articles</div>
+        <div class="card-subtitle"><%= articles.length %> total</div>
+      </div>
+      <% if (articles.length > 0) { %>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Article</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% articles.forEach(article => { %>
+              <tr>
+                <td>
+                  <div class="article-cell">
+                    <div class="article-thumb">📰</div>
+                    <span class="article-title-text"><%= article.title %></span>
+                  </div>
+                </td>
+                <td class="text-sm text-muted"><%= article.category_name || '—' %></td>
+                <td>
+                  <span class="badge <%= article.status %>">
+                    <span class="badge-dot"></span>
+                    <%= article.status.charAt(0).toUpperCase() + article.status.slice(1) %>
+                  </span>
+                </td>
+                <td class="text-sm text-muted">
+                  <%= article.created_at ? new Date(article.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—' %>
+                </td>
+                <td>
+                  <a href="/admin/articles/<%= article.id %>" class="action-btn" title="View">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </a>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state" style="padding:32px;">
+          <div class="empty-icon">📰</div>
+          <div class="empty-title">No articles</div>
+          <div class="empty-text">This user hasn't written any articles.</div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Recent Comments -->
+    <div class="admin-card">
+      <div class="card-header">
+        <div class="card-title">Recent Comments</div>
+        <div class="card-subtitle">Last 10 comments</div>
+      </div>
+      <% if (comments.length > 0) { %>
+        <% comments.forEach(comment => { %>
+          <div class="comment-card">
+            <div class="comment-text"><%= comment.content %></div>
+            <div class="comment-article">
+              On: <a href="/admin/articles/<%= comment.article_id %>"><%= comment.article_title || 'Article' %></a>
+              · <%= comment.created_at ? new Date(comment.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '' %>
+            </div>
+            <div style="margin-top:8px;">
+              <% if (comment.is_flagged) { %><span class="flagged-tag">⚑ Flagged</span><% } %>
+              <% if (!comment.is_approved) { %><span class="badge draft" style="margin-left:6px;">Hidden</span><% } %>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="empty-state" style="padding:32px;">
+          <div class="empty-icon">💬</div>
+          <div class="empty-title">No comments</div>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+
+  <!-- Right: User info sidebar -->
+  <div class="widget-stack">
+
+    <!-- User info -->
+    <div class="admin-card">
+      <div class="card-header"><div class="card-title">User Info</div></div>
+      <div style="padding:24px;">
+        <div style="text-align:center;margin-bottom:20px;">
+          <div class="user-avatar-sm" style="width:72px;height:72px;font-size:28px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:var(--red);color:#fff;">
+            <%= targetUser.first_name ? targetUser.first_name.charAt(0).toUpperCase() : 'U' %>
+          </div>
+          <div style="font-size:18px;font-weight:700;"><%= targetUser.first_name %> <%= targetUser.last_name %></div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;word-break:break-all;"><%= targetUser.email %></div>
+          <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <span class="badge <%= targetUser.role %>"><%= targetUser.role.charAt(0).toUpperCase() + targetUser.role.slice(1) %></span>
+            <span class="badge <%= targetUser.is_active ? 'active' : 'inactive' %>">
+              <span class="badge-dot"></span>
+              <%= targetUser.is_active ? 'Active' : 'Inactive' %>
+            </span>
+            <% if (targetUser.email_verified) { %>
+              <span class="badge verified">✓ Verified</span>
+            <% } %>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;padding-top:16px;border-top:1px solid var(--border);">
+          <div>
+            <div class="stat-label">Google OAuth</div>
+            <div style="font-size:14px;color:var(--text);">
+              <%= targetUser.google_id ? '✓ Connected' : '✗ Not connected' %>
+            </div>
+          </div>
+          <div>
+            <div class="stat-label">Joined</div>
+            <div style="font-size:14px;color:var(--text);">
+              <%= targetUser.created_at ? new Date(targetUser.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) : '—' %>
+            </div>
+          </div>
+          <div>
+            <div class="stat-label">Last Updated</div>
+            <div style="font-size:14px;color:var(--text);">
+              <%= targetUser.updated_at ? new Date(targetUser.updated_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) : '—' %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change role -->
+    <div class="admin-card">
+      <div class="card-header"><div class="card-title">Change Role</div></div>
+      <div style="padding:20px 24px;">
+        <form action="/admin/users/<%= targetUser.id %>/change-role" method="POST">
+          <select name="role" class="form-select" style="width:100%;margin-bottom:12px;">
+            <option value="reader" <%= targetUser.role === 'reader' ? 'selected' : '' %>>Reader</option>
+            <option value="editor" <%= targetUser.role === 'editor' ? 'selected' : '' %>>Editor</option>
+            <option value="admin"  <%= targetUser.role === 'admin'  ? 'selected' : '' %>>Admin</option>
+          </select>
+          <button type="submit" class="header-btn outline" style="width:100%;justify-content:center;">
+            Update Role
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="admin-card" style="border-color:#F5B7B1;">
+      <div class="card-header" style="background:#FDEDEC;">
+        <div class="card-title" style="color:var(--red);">Danger Zone</div>
+      </div>
+      <div style="padding:20px 24px;">
+        <p style="font-size:13px;color:#922B21;margin-bottom:16px;line-height:1.6;">
+          Permanently delete this user and all their data. This cannot be undone.
+        </p>
+        <button class="header-btn outline" style="width:100%;justify-content:center;color:var(--red);border-color:var(--red);"
+          onclick="confirmDelete('<%= targetUser.id %>','<%= targetUser.first_name %> <%= targetUser.last_name %>','/admin/users/<%= targetUser.id %>/delete')">
+          🗑 Delete User
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

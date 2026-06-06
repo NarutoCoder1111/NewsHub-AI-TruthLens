@@ -1,0 +1,90 @@
+
+  <main class="admin-body">
+
+    <% if (flashSuccess) { %><div class="flash success" style="margin-bottom:20px;"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><%= flashSuccess %></div><% } %>
+    <% if (flashError) { %><div class="flash error" style="margin-bottom:20px;"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg><%= flashError %></div><% } %>
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Comments on My Articles</h1>
+        <p><%= totalCount %> total comments across all your articles.</p>
+      </div>
+      <div class="page-header-actions">
+        <a href="?flagged=true" class="header-btn outline" style=`<%= showFlagged ? 'background:var(--red-muted);border-color:var(--red);color:var(--red);' : '' %>`>
+          ⚑ Flagged Only
+        </a>
+        <% if (showFlagged) { %><a href="/editor/comments" class="header-btn outline">Clear Filter</a><% } %>
+      </div>
+    </div>
+
+    <div class="admin-card">
+
+      <!-- Group by article -->
+      <% if (commentsByArticle && Object.keys(commentsByArticle).length > 0) { %>
+        <% Object.entries(commentsByArticle).forEach(([articleId, group]) => { %>
+          <div style="border-bottom:2px solid var(--border);">
+            <!-- Article header -->
+            <div style="padding:16px 24px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;"><%= group.articleTitle %></div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;"><%= group.comments.length %> comment<%= group.comments.length !== 1 ? 's' : '' %></div>
+              </div>
+              <a href="/editor/articles/<%= articleId %>" class="card-action">View article →</a>
+            </div>
+
+            <!-- Comments -->
+            <div class="comment-thread">
+              <% group.comments.forEach(c => { %>
+              <div class="comment-item <%= c.parent_id ? 'reply' : '' %>">
+                <div class="comment-avatar <%= c.user_role %>">
+                  <%= c.user_first ? c.user_first.charAt(0).toUpperCase() : 'U' %>
+                </div>
+                <div class="comment-body">
+                  <div class="comment-meta">
+                    <span class="comment-author"><%= c.user_first %> <%= c.user_last %></span>
+                    <span class="badge <%= c.user_role %>" style="padding:2px 7px;font-size:10px;"><%= c.user_role %></span>
+                    <% if (c.is_flagged) { %>
+                      <span class="flagged-tag">⚑ Flagged</span>
+                    <% } %>
+                    <span class="comment-time"><%= new Date(c.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></span>
+                  </div>
+                  <div class="comment-content"><%= c.content %></div>
+                  <% if (c.parent_id) { %>
+                    <div style="font-size:11px;color:var(--muted);margin-top:4px;">↳ Reply to a comment</div>
+                  <% } %>
+                </div>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="empty-state" style="padding:60px 24px;">
+          <div class="empty-icon">💬</div>
+          <div class="empty-title">No comments yet</div>
+          <div class="empty-text">When readers comment on your articles, they'll appear here.</div>
+        </div>
+      <% } %>
+
+      <!-- Pagination -->
+      <% if (totalPages > 1) { %>
+        <div class="pagination">
+          <div class="pagination-info">Page <%= currentPage %> of <%= totalPages %></div>
+          <div class="pagination-btns">
+            <% if (currentPage > 1) { %>
+              <a href="?page=<%= currentPage-1 %><%= showFlagged ? '&flagged=true' : '' %>" class="page-btn">←</a>
+            <% } %>
+            <% for(let i=1;i<=totalPages;i++) { %>
+              <a href="?page=<%= i %><%= showFlagged ? '&flagged=true' : '' %>" class="page-btn <%= i===currentPage?'active':'' %>"><%= i %></a>
+            <% } %>
+            <% if (currentPage < totalPages) { %>
+              <a href="?page=<%= currentPage+1 %><%= showFlagged ? '&flagged=true' : '' %>" class="page-btn">→</a>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+
+    </div>
+  </main>
+
+

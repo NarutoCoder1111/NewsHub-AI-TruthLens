@@ -1,0 +1,105 @@
+
+<% pageTitle = 'Delete Requests'; activePage = 'delete-requests'; %>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Delete Requests</h1>
+    <p>Review and action editor article deletion requests</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Pending Requests</div>
+      <div class="card-subtitle"><%= typeof requests !== 'undefined' ? requests.length : 0 %> requests</div>
+    </div>
+  </div>
+
+  <% if (typeof requests !== 'undefined' && requests.length > 0) { %>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Article</th>
+            <th>Requested By</th>
+            <th>Reason</th>
+            <th>Article Status</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% requests.forEach(req => { %>
+          <tr>
+            <td>
+              <div class="article-cell">
+                <div class="article-thumb">📰</div>
+                <div>
+                  <span class="article-title-text"><%= req.title %></span>
+                  <div style="font-size:11px;color:var(--muted);margin-top:2px;">#<%= req.article_id %></div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar-sm"><%= req.author_first ? req.author_first.charAt(0) : 'E' %></div>
+                <div>
+                  <div class="user-name"><%= req.author_first %> <%= req.author_last %></div>
+                  <div class="user-email"><%= req.author_email %></div>
+                </div>
+              </div>
+            </td>
+            <td style="max-width:200px;">
+              <span class="text-sm text-muted"><%= req.reason || '—' %></span>
+            </td>
+            <td>
+              <span class="badge <%= req.article_status %>">
+                <span class="badge-dot"></span>
+                <%= req.article_status ? req.article_status.charAt(0).toUpperCase() + req.article_status.slice(1) : '—' %>
+              </span>
+            </td>
+            <td class="text-sm text-muted">
+              <%= req.requested_at ? new Date(req.requested_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—' %>
+            </td>
+            <td>
+              <span class="badge <%= req.status === 'pending' ? 'pending' : req.status === 'approved' ? 'published' : 'rejected' %>">
+                <span class="badge-dot"></span>
+                <%= req.status.charAt(0).toUpperCase() + req.status.slice(1) %>
+              </span>
+            </td>
+            <td>
+              <% if (req.status === 'pending') { %>
+                <div class="table-actions">
+                  <a href="/admin/articles/<%= req.article_id %>" class="action-btn" title="View Article">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </a>
+                  <form action="/admin/delete-requests/<%= req.id %>/approve" method="POST" style="display:inline;">
+                    <button type="submit" class="action-btn success" title="Approve Delete">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </button>
+                  </form>
+                  <form action="/admin/delete-requests/<%= req.id %>/deny" method="POST" style="display:inline;">
+                    <button type="submit" class="action-btn danger" title="Deny">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                  </form>
+                </div>
+              <% } else { %>
+                <span class="text-sm text-muted">—</span>
+              <% } %>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">🗑️</div>
+      <div class="empty-title">No delete requests</div>
+      <div class="empty-text">When editors request article deletions, they'll appear here.</div>
+    </div>
+  <% } %>
+</div>

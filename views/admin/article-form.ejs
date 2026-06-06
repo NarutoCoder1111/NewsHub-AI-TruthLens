@@ -1,0 +1,139 @@
+
+<% pageTitle = article ? 'Edit Article' : 'New Article'; activePage = article ? 'articles' : 'article-new'; %>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1><%= article ? 'Edit Article' : 'New Article' %></h1>
+    <p><%= article ? 'Update article details below' : 'Create a new article and publish it directly' %></p>
+  </div>
+  <div class="page-header-actions">
+    <a href="/admin/articles" class="header-btn outline">← Back to Articles</a>
+  </div>
+</div>
+
+<form action="<%= action %>" method="POST">
+  <div class="content-grid">
+
+    <!-- Left: Main content -->
+    <div>
+
+      <div class="admin-card" style="margin-bottom:20px;">
+        <div class="card-header"><div class="card-title">Article Content</div></div>
+        <div class="admin-form">
+
+          <div class="form-group">
+            <label class="form-label">Title *</label>
+            <input type="text" name="title" class="form-input" required
+              placeholder="Enter article title..."
+              value="<%= article ? article.title : '' %>" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Summary</label>
+            <textarea name="summary" class="form-textarea" rows="3"
+              placeholder="Short description or teaser..."><%= article ? article.summary || '' : '' %></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Content *</label>
+            <textarea name="content" class="form-textarea" rows="15" required
+              placeholder="Full article body (HTML supported)..."><%= article ? article.content || '' : '' %></textarea>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: Meta options -->
+    <div class="widget-stack">
+
+      <!-- Publish -->
+      <div class="admin-card">
+        <div class="card-header"><div class="card-title">Publish</div></div>
+        <div class="admin-form">
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+              <option value="published" <%= article && article.status === 'published' ? 'selected' : '' %>>Published</option>
+              <option value="draft"     <%= article && article.status === 'draft'     ? 'selected' : !article ? 'selected' : '' %>>Draft</option>
+              <option value="pending"   <%= article && article.status === 'pending'   ? 'selected' : '' %>>Pending</option>
+              <option value="archived"  <%= article && article.status === 'archived'  ? 'selected' : '' %>>Archived</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <input type="checkbox" name="is_breaking" value="on" <%= article && article.is_breaking ? 'checked' : '' %> />
+              <span class="form-label" style="margin:0;">🔥 Breaking News</span>
+            </label>
+          </div>
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+              <input type="checkbox" name="is_featured" value="on" <%= article && article.is_featured ? 'checked' : '' %> />
+              <span class="form-label" style="margin:0;">⭐ Featured</span>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="header-btn primary" style="flex:1;justify-content:center;">
+              <%= article ? 'Update Article' : 'Publish Article' %>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="admin-card">
+        <div class="card-header"><div class="card-title">Category</div></div>
+        <div class="admin-form">
+          <div class="form-group">
+            <select name="category_id" class="form-select">
+              <option value="">— No Category —</option>
+              <% if (typeof categories !== 'undefined') { categories.forEach(cat => { %>
+                <option value="<%= cat.id %>" <%= article && article.category_id === cat.id ? 'selected' : '' %>><%= cat.name %></option>
+              <% }) } %>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Media -->
+      <div class="admin-card">
+        <div class="card-header"><div class="card-title">Media</div></div>
+        <div class="admin-form">
+          <div class="form-group">
+            <label class="form-label">Cover Image URL</label>
+            <input type="url" name="cover_image_url" class="form-input"
+              placeholder="https://..."
+              value="<%= article ? article.cover_image_url || '' : '' %>" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Video ID</label>
+            <input type="text" name="video_id" class="form-input"
+              placeholder="YouTube video ID..."
+              value="<%= article ? article.video_id || '' : '' %>" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Source -->
+      <div class="admin-card">
+        <div class="card-header"><div class="card-title">Source</div></div>
+        <div class="admin-form">
+          <div class="form-group">
+            <label class="form-label">Source Name</label>
+            <input type="text" name="source_name" class="form-input"
+              placeholder="e.g. Reuters, BBC..."
+              value="<%= article ? article.source_name || '' : '' %>" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Source URL</label>
+            <input type="url" name="source_url" class="form-input"
+              placeholder="https://..."
+              value="<%= article ? article.source_url || '' : '' %>" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</form>

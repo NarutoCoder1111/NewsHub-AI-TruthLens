@@ -1,0 +1,269 @@
+<%- include('./partials/header') %>
+
+<main class="main-content result-page">
+
+  <!-- ══ BACK LINK ════════════════════════════════════════════════════════ -->
+  <a href="/detect" class="back-link">← Check Another Article</a>
+
+  <!-- ══ VERDICT BANNER ═══════════════════════════════════════════════════ -->
+  <section class="verdict-banner verdict-<%= result.verdict.toLowerCase() %>" id="verdictBanner">
+    <div class="verdict-glow"></div>
+    <div class="verdict-content">
+      <div class="verdict-label">Our Verdict</div>
+      <div class="verdict-main">
+        <span class="verdict-icon">
+          <% if (result.verdict === 'REAL') { %>✓
+          <% } else if (result.verdict === 'FAKE') { %>✕
+          <% } else { %>?<% } %>
+        </span>
+        <span class="verdict-word"><%= result.verdict %></span>
+      </div>
+      <p class="verdict-summary"><%= result.headline_summary %></p>
+
+      <div class="source-badge">
+        <% if (result.source && result.source.includes('gemini')) { %>
+          🤖 Analysed by Gemini 2.5 Flash
+        <% } else if (result.source === 'groq-llama3') { %>
+          🤖 Analysed by Groq Llama 3
+        <% } else if (result.source === 'cohere-command-r') { %>
+          🤖 Analysed by Cohere Command R+
+        <% } else if (result.source === 'huggingface-mistral') { %>
+          🤖 Analysed by HuggingFace Mistral
+        <% } else { %>
+          🧠 Analysed by Local ML Model (offline)
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Confidence ring -->
+    <div class="confidence-block">
+      <div class="confidence-label">AI Confidence</div>
+      <div class="confidence-ring">
+        <svg viewBox="0 0 100 100" class="ring-svg">
+          <circle class="ring-bg"   cx="50" cy="50" r="42"/>
+          <circle class="ring-fill" cx="50" cy="50" r="42"
+            style="stroke-dashoffset: calc(264 - (264 * <%= result.confidence %> / 100))"
+          />
+        </svg>
+        <span class="ring-number"><%= result.confidence %><small>%</small></span>
+      </div>
+
+      <div class="credibility-score-wrap">
+        <div class="credibility-label">Credibility Score</div>
+        <div class="credibility-bar-track">
+          <div class="credibility-bar-fill"
+               style="width: <%= result.credibilityScore %>%; background: <%= result.credibilityScore >= 60 ? 'var(--green)' : result.credibilityScore >= 40 ? 'var(--yellow)' : 'var(--red)' %>">
+          </div>
+        </div>
+        <div class="credibility-val"><%= result.credibilityScore %>/100</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ANALYSIS GRID ════════════════════════════════════════════════════ -->
+  <div class="analysis-grid">
+
+    <!-- AI Analysis -->
+    <section class="card analysis-card">
+      <h2 class="card-title"><span class="card-icon">🔍</span> AI Analysis</h2>
+      <p class="analysis-text"><%= result.analysis %></p>
+    </section>
+
+    <!-- Text Statistics -->
+    <% if (result.textStats) { %>
+    <section class="card stats-card">
+      <h2 class="card-title"><span class="card-icon">📊</span> Text Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-num"><%= result.textStats.wordCount %></div>
+          <div class="stat-lbl">Words</div>
+        </div>
+        <div class="stat-box <%= result.textStats.exclamationMarks >= 3 ? 'stat-warn' : '' %>">
+          <div class="stat-num"><%= result.textStats.exclamationMarks %></div>
+          <div class="stat-lbl">Exclamation !</div>
+        </div>
+        <div class="stat-box <%= result.textStats.capsWords >= 3 ? 'stat-warn' : '' %>">
+          <div class="stat-num"><%= result.textStats.capsWords %></div>
+          <div class="stat-lbl">ALL-CAPS Words</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num"><%= result.textStats.avgWordLength %></div>
+          <div class="stat-lbl">Avg Word Len</div>
+        </div>
+      </div>
+    </section>
+    <% } %>
+
+    <!-- Red Flags -->
+    <% if (result.red_flags && result.red_flags.length > 0) { %>
+    <section class="card flags-card">
+      <h2 class="card-title"><span class="card-icon">⚑</span> Red Flags Detected</h2>
+      <ul class="points-list flags">
+        <% result.red_flags.forEach(flag => { %>
+        <li><%= flag %></li>
+        <% }) %>
+      </ul>
+    </section>
+    <% } %>
+
+    <!-- Credibility Signals -->
+    <% if (result.supporting_points && result.supporting_points.length > 0) { %>
+    <section class="card points-card">
+      <h2 class="card-title"><span class="card-icon">✓</span> Credibility Signals</h2>
+      <ul class="points-list supporting">
+        <% result.supporting_points.forEach(pt => { %>
+        <li><%= pt %></li>
+        <% }) %>
+      </ul>
+    </section>
+    <% } %>
+
+    <!-- Claims to Verify -->
+    <% if (result.claims_to_verify && result.claims_to_verify.length > 0) { %>
+    <section class="card claims-card">
+      <h2 class="card-title"><span class="card-icon">📋</span> Claims to Verify</h2>
+      <ol class="claims-list">
+        <% result.claims_to_verify.forEach(claim => { %>
+        <li>
+          <span class="claim-text"><%= claim %></span>
+          <a class="claim-search"
+             href="https://www.google.com/search?q=<%= encodeURIComponent(claim) %>"
+             target="_blank" rel="noopener">Search →</a>
+        </li>
+        <% }) %>
+      </ol>
+    </section>
+    <% } %>
+
+    <!-- True Sources -->
+    <% if (result.true_sources && result.true_sources.length > 0) { %>
+    <section class="card true-sources-card">
+      <h2 class="card-title"><span class="card-icon">✅</span> Verified Sources</h2>
+      <p class="feedback-hint">
+        <% if (result.verdict === 'FAKE') { %>
+          Here is what reputable outlets actually report on this topic:
+        <% } else { %>
+          These reputable outlets have covered this story:
+        <% } %>
+      </p>
+      <div class="true-sources-list">
+        <% result.true_sources.forEach(source => { %>
+        <a href="<%= source.url %>" target="_blank" rel="noopener" class="true-source-item">
+          <div class="true-source-outlet"><%= source.outlet %></div>
+          <div class="true-source-title"><%= source.title %></div>
+          <div class="true-source-summary"><%= source.summary %></div>
+          <span class="true-source-arrow">→</span>
+        </a>
+        <% }) %>
+      </div>
+    </section>
+    <% } %>
+
+    <!-- Analysed Content -->
+    <section class="card input-card">
+      <h2 class="card-title"><span class="card-icon">📰</span> Analysed Content</h2>
+      <div class="input-display">
+        <% if (sourceUrl) { %>
+        <a href="<%= sourceUrl %>" target="_blank" rel="noopener" class="source-url">
+          <%= sourceUrl %>
+        </a>
+        <% } %>
+        <p class="input-text">
+          <%= originalInput.slice(0, 400) %><%= originalInput.length > 400 ? '…' : '' %>
+        </p>
+      </div>
+    </section>
+
+    <!-- Feedback -->
+    <section class="card feedback-card">
+      <h2 class="card-title"><span class="card-icon">🎓</span> Was this verdict correct?</h2>
+      <p class="feedback-hint">
+        Help improve the local ML model by teaching it the right answer.
+        Your correction is applied instantly via online learning.
+      </p>
+      <div class="feedback-actions">
+        <button
+          class="feedback-btn feedback-real"
+          data-label="REAL"
+          data-text="<%= originalInput.slice(0, 500).replace(/"/g, '&quot;') %>">
+          ✓ It's Real News
+        </button>
+        <button
+          class="feedback-btn feedback-fake"
+          data-label="FAKE"
+          data-text="<%= originalInput.slice(0, 500).replace(/"/g, '&quot;') %>">
+          ✕ It's Fake News
+        </button>
+      </div>
+      <p id="feedbackMsg" class="hidden"></p>
+    </section>
+
+  </div>
+
+  <!-- ══ RELATED ARTICLES ══════════════════════════════════════════════════ -->
+  <% if (articles && articles.length > 0) { %>
+  <section class="related-section">
+    <h2 class="section-title">
+      <span class="section-icon">🗞</span>
+      Related Articles from Verified Sources
+    </h2>
+    <div class="articles-grid">
+      <% articles.forEach(article => { %>
+      <a href="<%= article.url %>" target="_blank" rel="noopener" class="article-card">
+        <% if (article.urlToImage) { %>
+        <div class="article-img">
+          <img src="<%= article.urlToImage %>" alt="" loading="lazy"
+               onerror="this.parentElement.style.display='none'"/>
+        </div>
+        <% } %>
+        <div class="article-body">
+          <span class="article-source"><%= article.source %></span>
+          <h3 class="article-title"><%= article.title %></h3>
+          <% if (article.description) { %>
+          <p class="article-desc"><%= article.description.slice(0, 120) %>…</p>
+          <% } %>
+          <span class="article-date"><%= article.publishedAt %></span>
+        </div>
+        <span class="article-arrow">→</span>
+      </a>
+      <% }) %>
+    </div>
+  </section>
+  <% } else { %>
+  <section class="related-section">
+    <div class="no-articles">
+      <span class="no-articles-icon">🗞</span>
+      <p>No related articles found. Add a NewsAPI key in <code>.env</code> to enable article search.</p>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- ══ HISTORY ════════════════════════════════════════════════════════════ -->
+  <% if (history && history.length > 0) { %>
+  <section class="card history-card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="card-icon">🕐</span> Recent Checks</h2>
+      <form action="/detect/clear-history" method="POST" style="margin:0">
+        <button type="submit" class="btn-ghost">Clear</button>
+      </form>
+    </div>
+    <div class="history-list">
+      <% history.forEach(item => { %>
+      <div class="history-item verdict-<%= item.verdict.toLowerCase() %>">
+        <div class="history-meta">
+          <span class="verdict-pill verdict-<%= item.verdict.toLowerCase() %>">
+            <%= item.verdict %>
+          </span>
+          <span class="confidence-mini"><%= item.confidence %>%</span>
+        </div>
+        <p class="history-snippet"><%= item.snippet %></p>
+        <span class="history-time"><%= item.timestamp %></span>
+      </div>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+</main>
+
+<%- include('./partials/footer') %>

@@ -1,0 +1,9 @@
+{"timestamp": "2026-05-14T05:50:06.460338Z", "n_samples": 1, "source": "cli", "label_dist": {"FAKE": 0, "REAL": 1}}
+{"timestamp": "2026-05-14T05:59:24.142747Z", "n_samples": 1, "source": "cli", "label_dist": {"FAKE": 0, "REAL": 1}}
+{"timestamp": "2026-05-14T06:02:23.053079Z", "n_samples": 1, "source": "cli", "label_dist": {"FAKE": 0, "REAL": 1}}
+{"timestamp": "2026-05-14T06:27:34.942812Z", "n_samples": 1, "source": "cli", "label_dist": {"FAKE": 0, "REAL": 1}}
+{"timestamp": "2026-05-14T11:12:06.670683Z", "n_samples": 1, "source": "cli", "label_dist": {"FAKE": 1, "REAL": 0}}
+{"timestamp": "2026-05-14T11:25:35.334510Z", "n_samples": 26, "source": "csv", "label_dist": {"FAKE": 14, "REAL": 12}}
+{"timestamp": "2026-05-14T11:28:19.372799Z", "n_samples": 160, "source": "auto_updater", "label_dist": {"FAKE": 80, "REAL": 80}}
+{"timestamp": "2026-05-14T12:58:50.226014Z", "n_samples": 1, "source": "cli", "label_dist": {"FAKE": 1, "REAL": 0}}
+{"timestamp": "2026-05-27T17:25:09.897778Z", "n_samples": 160, "source": "auto_updater", "label_dist": {"FAKE": 80, "REAL": 80}}

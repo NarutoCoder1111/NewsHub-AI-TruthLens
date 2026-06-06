@@ -1,0 +1,142 @@
+<%- include('./partials/header') %>
+
+<main class="main-content">
+
+  <!-- ══ HERO ══════════════════════════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <span>🔍</span> AI Fact Checker
+    </div>
+    <h1 class="hero-title">
+      Is it <span class="accent-real">Real</span> or
+      <span class="accent-fake">Fake</span>?
+    </h1>
+    <p class="hero-sub">
+      Paste a news headline, full article, or URL. Gemini AI + our trained
+      ML model analyse it instantly and surface related verified sources.
+    </p>
+  </section>
+
+  <!-- ══ ERROR ALERT ════════════════════════════════════════════════════════ -->
+  <% if (error) { %>
+  <div class="alert alert-error">
+    <span class="alert-icon">⚠</span>
+    <span><%= error %></span>
+  </div>
+  <% } %>
+
+  <!-- ══ DETECT FORM ════════════════════════════════════════════════════════ -->
+  <section class="card form-card">
+
+    <div class="input-toggle">
+      <button class="toggle-btn active" id="btnText" type="button">
+        <span>✏</span> Paste Text
+      </button>
+      <button class="toggle-btn" id="btnUrl" type="button">
+        <span>🔗</span> Paste URL
+      </button>
+    </div>
+
+    <form action="/detect" method="POST" id="detectForm">
+      <input type="hidden" name="inputType" id="inputType" value="text"/>
+
+      <!-- Text mode -->
+      <div class="textarea-wrapper" id="textWrapper">
+        <textarea
+          name="newsInput"
+          id="newsTextarea"
+          class="news-input"
+          placeholder="Paste your news headline or full article here…&#10;&#10;Example: Scientists claim they discovered water on the Moon in a major breakthrough…"
+          rows="7"
+          maxlength="5000"
+        ></textarea>
+        <div class="char-count"><span id="charCount">0</span> / 5,000</div>
+      </div>
+
+      <!-- URL mode -->
+      <div class="url-wrapper hidden" id="urlWrapper">
+        <input
+          type="url"
+          name="newsInput"
+          id="newsUrl"
+          class="url-input"
+          placeholder="https://example.com/news/article-title"
+        />
+      </div>
+
+      <div class="form-footer">
+        <p class="form-hint">Supports English · URLs must be publicly accessible · Ctrl+Enter to submit</p>
+        <button type="submit" class="btn-detect" id="submitBtn">
+          <span class="btn-text">Analyze News</span>
+          <span class="btn-icon">→</span>
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ══ FEATURES STRIP ════════════════════════════════════════════════════ -->
+  <section class="features-strip">
+    <div class="feature-item">
+      <span class="feat-icon">🤖</span>
+      <span class="feat-label">Gemini 2.5 Flash AI</span>
+    </div>
+    <div class="feature-divider">·</div>
+    <div class="feature-item">
+      <span class="feat-icon">🧠</span>
+      <span class="feat-label">Offline ML Fallback</span>
+    </div>
+    <div class="feature-divider">·</div>
+    <div class="feature-item">
+      <span class="feat-icon">🔎</span>
+      <span class="feat-label">Related Article Search</span>
+    </div>
+    <div class="feature-divider">·</div>
+    <div class="feature-item">
+      <span class="feat-icon">⚑</span>
+      <span class="feat-label">Red Flag Detection</span>
+    </div>
+    <div class="feature-divider">·</div>
+    <div class="feature-item">
+      <span class="feat-icon">📊</span>
+      <span class="feat-label">Confidence Scoring</span>
+    </div>
+  </section>
+
+  <!-- ══ HISTORY ════════════════════════════════════════════════════════════ -->
+  <% if (history && history.length > 0) { %>
+  <section class="card history-card">
+    <div class="card-header">
+      <h2 class="card-title"><span class="card-icon">🕐</span> Recent Checks</h2>
+      <form action="/detect/clear-history" method="POST" style="margin:0">
+        <button type="submit" class="btn-ghost">Clear History</button>
+      </form>
+    </div>
+    <div class="history-list">
+      <% history.forEach(item => { %>
+      <div class="history-item verdict-<%= item.verdict.toLowerCase() %>">
+        <div class="history-meta">
+          <span class="verdict-pill verdict-<%= item.verdict.toLowerCase() %>">
+            <%= item.verdict %>
+          </span>
+          <span class="confidence-mini"><%= item.confidence %>%</span>
+        </div>
+        <p class="history-snippet"><%= item.snippet %></p>
+        <span class="history-time"><%= item.timestamp %></span>
+      </div>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+</main>
+
+<!-- ══ LOADING OVERLAY ════════════════════════════════════════════════════ -->
+<div class="loading-overlay hidden" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="loader-ring"></div>
+    <p class="loader-title">Analyzing News…</p>
+    <p class="loader-step" id="loaderStep">Connecting to AI engine…</p>
+  </div>
+</div>
+
+<%- include('./partials/footer') %>

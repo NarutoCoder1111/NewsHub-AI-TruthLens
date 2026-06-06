@@ -1,0 +1,212 @@
+
+<% pageTitle = 'Editor Profile'; activePage = 'editors'; %>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1><%= editor.first_name %> <%= editor.last_name %></h1>
+    <p>
+      <% if (editor.editor_handle) { %>@<%= editor.editor_handle %> · <% } %>
+      Editor since <%= editor.created_at ? new Date(editor.created_at).toLocaleDateString('en-IN',{month:'long',year:'numeric'}) : '—' %>
+    </p>
+  </div>
+  <div class="page-header-actions">
+    <a href="/admin/editors" class="header-btn outline">← All Editors</a>
+    <a href="/admin/users/<%= editor.id %>" class="header-btn outline">User Detail</a>
+    <form action="/admin/users/<%= editor.id %>/toggle-active" method="POST" style="display:inline;">
+      <button type="submit" class="header-btn <%= editor.is_active ? 'outline' : 'primary' %>" style=`<%= editor.is_active ? 'color:var(--red);border-color:var(--red);' : '' %>`>
+        <%= editor.is_active ? 'Deactivate' : 'Activate' %>
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="content-grid">
+
+  <!-- Left: Articles -->
+  <div>
+
+    <!-- Stats -->
+    <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:20px;">
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Total Articles</div>
+          <div class="stat-value"><%= editor.article_count || 0 %></div>
+          <div class="stat-change neutral"><%= editor.published_count || 0 %> published</div>
+        </div>
+        <div class="stat-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Total Views</div>
+          <div class="stat-value"><%= editor.total_views || 0 %></div>
+          <div class="stat-change neutral"><%= editor.total_likes || 0 %> likes</div>
+        </div>
+        <div class="stat-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Articles Table -->
+    <div class="admin-card">
+      <div class="card-header">
+        <div class="card-title">Articles by <%= editor.first_name %></div>
+        <div class="card-subtitle"><%= articles.length %> total</div>
+      </div>
+      <% if (articles.length > 0) { %>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Article</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Views</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% articles.forEach(article => { %>
+              <tr>
+                <td>
+                  <div class="article-cell">
+                    <div class="article-thumb">
+                      <% if (article.cover_image_url) { %>
+                        <img src="<%= article.cover_image_url %>" alt="" />
+                      <% } else { %>📰<% } %>
+                    </div>
+                    <span class="article-title-text"><%= article.title %></span>
+                  </div>
+                </td>
+                <td class="text-sm text-muted"><%= article.category_name || '—' %></td>
+                <td>
+                  <span class="badge <%= article.status %>">
+                    <span class="badge-dot"></span>
+                    <%= article.status.charAt(0).toUpperCase() + article.status.slice(1) %>
+                  </span>
+                </td>
+                <td class="text-sm"><%= article.views || 0 %></td>
+                <td class="text-sm text-muted">
+                  <%= article.created_at ? new Date(article.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—' %>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <a href="/admin/articles/<%= article.id %>" class="action-btn" title="View">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </a>
+                    <% if (article.status === 'pending') { %>
+                      <form action="/admin/articles/<%= article.id %>/approve" method="POST" style="display:inline;">
+                        <button type="submit" class="action-btn success" title="Approve">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </button>
+                      </form>
+                    <% } %>
+                    <button class="action-btn danger" title="Delete"
+                      onclick=`confirmDelete('<%= article.id %>','<%= article.title.replace(/'/g,"\\'") %>','/admin/articles/<%= article.id %>/delete')`>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-icon">📰</div>
+          <div class="empty-title">No articles yet</div>
+          <div class="empty-text">This editor hasn't published any articles.</div>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+
+  <!-- Right: Editor info -->
+  <div class="widget-stack">
+
+    <!-- Profile card -->
+    <div class="admin-card">
+      <div class="card-header"><div class="card-title">Editor Info</div></div>
+      <div style="padding:24px;">
+        <div style="text-align:center;margin-bottom:20px;">
+          <div class="editor-avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 12px;">
+            <%= editor.first_name ? editor.first_name.charAt(0).toUpperCase() : 'E' %>
+          </div>
+          <div style="font-size:18px;font-weight:700;color:var(--text);">
+            <%= editor.first_name %> <%= editor.last_name %>
+          </div>
+          <% if (editor.editor_handle) { %>
+            <div style="font-size:13px;color:var(--red);margin-top:4px;">@<%= editor.editor_handle %></div>
+          <% } %>
+          <span class="badge <%= editor.is_active ? 'active' : 'inactive' %>" style="margin-top:8px;display:inline-flex;">
+            <span class="badge-dot"></span>
+            <%= editor.is_active ? 'Active' : 'Inactive' %>
+          </span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <div class="stat-label">Email</div>
+            <div style="font-size:14px;color:var(--text);word-break:break-all;"><%= editor.email %></div>
+          </div>
+          <div>
+            <div class="stat-label">Joined</div>
+            <div style="font-size:14px;color:var(--text);">
+              <%= editor.created_at ? new Date(editor.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) : '—' %>
+            </div>
+          </div>
+          <% if (editor.bio) { %>
+            <div>
+              <div class="stat-label">Bio</div>
+              <div style="font-size:14px;color:var(--text-2);line-height:1.6;"><%= editor.bio %></div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance card -->
+    <div class="admin-card">
+      <div class="card-header"><div class="card-title">Performance</div></div>
+      <div style="padding:20px 24px;display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:14px;color:var(--text-2);">Published</span>
+          <span style="font-size:16px;font-weight:700;color:var(--green);"><%= editor.published_count || 0 %></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:14px;color:var(--text-2);">Total Views</span>
+          <span style="font-size:16px;font-weight:700;color:var(--blue);"><%= editor.total_views || 0 %></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:14px;color:var(--text-2);">Total Likes</span>
+          <span style="font-size:16px;font-weight:700;color:var(--red);"><%= editor.total_likes || 0 %></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role change card -->
+    <div class="admin-card">
+      <div class="card-header"><div class="card-title">Change Role</div></div>
+      <div style="padding:20px 24px;">
+        <form action="/admin/users/<%= editor.id %>/change-role" method="POST">
+          <div style="margin-bottom:12px;">
+            <select name="role" class="form-select" style="width:100%;margin-bottom:10px;">
+              <option value="reader">Reader</option>
+              <option value="editor" selected>Editor</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="header-btn outline" style="width:100%;justify-content:center;">
+            Update Role
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>

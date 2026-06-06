@@ -1,0 +1,123 @@
+<div class="page-wrap">
+
+  <!-- Category header -->
+  <div class="category-header">
+    <div class="category-header-inner">
+      <span class="category-big-icon"><%= category.icon %></span>
+      <div>
+        <h1 class="category-title"><%= category.label %></h1>
+        <p class="category-sub">
+          <%= (apiNews || []).length + (editorNews || []).length %> articles from verified sources
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ EDITOR ARTICLES IN THIS CATEGORY ════════════════════════════════ -->
+  <% if (editorNews && editorNews.length > 0) { %>
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="section-accent">✏</span> From Our Editors
+      </h2>
+    </div>
+    <div class="editor-grid">
+      <% editorNews.forEach(post => { %>
+      <a href="/major/article?id=<%= post.id %>" class="editor-card">
+        <div class="editor-img">
+          <% if (post.video_id) { %>
+          <img src="https://img.youtube.com/vi/<%= post.video_id %>/mqdefault.jpg"
+               alt="<%= post.title %>" loading="lazy" />
+          <% } else if (post.cover_image_url) { %>
+          <img src="<%= post.cover_image_url %>" alt="<%= post.title %>" loading="lazy"
+               onerror="this.style.display='none'" />
+          <% } else { %>
+          <div class="img-placeholder"><span><%= category.icon %></span></div>
+          <% } %>
+          <span class="editor-badge">Editor</span>
+        </div>
+        <div class="editor-content">
+          <h3 class="editor-title"><%= post.title %></h3>
+          <p class="editor-desc"><%= (post.summary || '').slice(0, 100) %>...</p>
+          <div class="editor-meta">
+            <span class="editor-author"><%= post.author_first %> <%= post.author_last %></span>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- ══ API NEWS ═══════════════════════════════════════════════════════════ -->
+  <% if (apiNews && apiNews.length > 0) { %>
+
+  <!-- Featured top story -->
+  <% const featured = apiNews[0]; %>
+  <a href="<%= featured.url %>" target="_blank" rel="noopener" class="cat-featured">
+    <div class="cat-feat-img">
+      <% if (featured.image) { %>
+      <img src="<%= featured.image %>" alt="<%= featured.title %>" loading="lazy"
+           onerror="this.parentElement.classList.add('no-img')" />
+      <% } else { %>
+      <div class="img-placeholder large"><span><%= category.icon %></span></div>
+      <% } %>
+      <div class="cat-feat-overlay"></div>
+      <div class="cat-feat-content">
+        <span class="story-source"><%= featured.source %></span>
+        <h2 class="cat-feat-title"><%= featured.title %></h2>
+        <p class="cat-feat-desc"><%= (featured.description || '').slice(0, 150) %>...</p>
+        <span class="cat-feat-date"><%= featured.publishedAt %></span>
+      </div>
+    </div>
+  </a>
+
+  <!-- Rest of articles -->
+  <div class="news-grid cat-grid">
+    <% apiNews.slice(1).forEach(n => { %>
+    <a href="<%= n.url %>" target="_blank" rel="noopener" class="news-card">
+      <div class="news-card-img">
+        <% if (n.image) { %>
+        <img src="<%= n.image %>" alt="<%= n.title %>" loading="lazy"
+             onerror="this.parentElement.classList.add('no-img')" />
+        <% } else { %>
+        <div class="img-placeholder small"><span><%= n.source?.charAt(0) || 'N' %></span></div>
+        <% } %>
+        <span class="api-badge"><%= n.apiSource %></span>
+      </div>
+      <div class="news-card-body">
+        <span class="story-source"><%= n.source %></span>
+        <h3 class="news-card-title"><%= n.title %></h3>
+        <p class="news-card-desc"><%= (n.description || '').slice(0, 90) %>...</p>
+        <div class="news-card-footer">
+          <span class="news-date"><%= n.publishedAt %></span>
+          <span class="read-more">Read →</span>
+        </div>
+      </div>
+    </a>
+    <% }) %>
+  </div>
+
+  <% } else { %>
+  <div class="empty-state">
+    <span class="empty-icon"><%= category.icon %></span>
+    <p>No articles found for <%= category.label %>.</p>
+    <p class="empty-sub">Add free API keys to load news from this category.</p>
+    <a href="/major/main" class="btn-back">← Back to Home</a>
+  </div>
+  <% } %>
+
+  <!-- ══ EXPLORE MORE ════════════════════════════════════════════════════ -->
+  <section class="section">
+    <h2 class="section-title">Explore More</h2>
+    <div class="explore-grid">
+      <% Object.entries(categories).filter(([s]) => s !== categorySlug).forEach(([slug, cat]) => { %>
+      <a href="/major/category/<%= slug %>" class="explore-card">
+        <span class="explore-icon"><%= cat.icon %></span>
+        <span class="explore-label"><%= cat.label %></span>
+      </a>
+      <% }) %>
+    </div>
+  </section>
+
+</div>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' — NewsHub Editor' : 'NewsHub Editor' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Source+Sans+3:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/admin.css"/>
+  <link rel="stylesheet" href="/css/editor.css"/>
+  <%- typeof extraCSS !== 'undefined' ? extraCSS : '' %>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ════════ SIDEBAR ════════ -->
+<aside class="admin-sidebar editor-sidebar" id="adminSidebar">
+
+  <!-- Brand -->
+  <a href="/major/main" class="sidebar-brand">
+    <div class="sidebar-brand-icon">N</div>
+    <div class="sidebar-brand-text">
+      <div class="sidebar-brand-name">News<span>Hub</span></div>
+      <div class="sidebar-brand-badge">Editor Panel</div>
+    </div>
+  </a>
+
+  <!-- Editor info -->
+  <div class="sidebar-admin">
+    <div class="sidebar-admin-avatar">
+      <%= typeof user !== 'undefined' && user?.first_name ? user.first_name[0].toUpperCase() : 'E' %>
+    </div>
+    <div>
+      <div class="sidebar-admin-name">
+        <%= typeof user !== 'undefined' && user ? user.first_name + ' ' + user.last_name : 'Editor' %>
+      </div>
+      <div class="sidebar-admin-role">
+        <%= typeof user !== 'undefined' && user?.editor_handle ? '@' + user.editor_handle : 'Editor' %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="sidebar-section">
+
+    <div class="sidebar-section-label">Overview</div>
+    <a href="/editor/dashboard"
+       class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+      Dashboard
+    </a>
+
+    <div class="sidebar-section-label" style="margin-top:12px;">My Content</div>
+    <a href="/editor/articles"
+       class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'articles' ? 'active' : '' %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      My Articles
+    </a>
+
+    <a href="/editor/articles/new"
+       class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'new-article' ? 'active' : '' %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="16"/>
+        <line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      Write Article
+    </a>
+
+    <a href="/editor/comments"
+       class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'comments' ? 'active' : '' %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      Comments
+      <% if (typeof commentCount !== 'undefined' && commentCount > 0) { %>
+      <span class="nav-badge green"><%= commentCount %></span>
+      <% } %>
+    </a>
+
+    <a href="/editor/delete-requests"
+       class="sidebar-link <%= typeof activePage !== 'undefined' && activePage === 'delete-requests' ? 'active' : '' %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="3 6 5 6 21 6"/>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+      </svg>
+      Delete Requests
+      <% if (typeof pendingDeleteCount !== 'undefined' && pendingDeleteCount > 0) { %>
+      <span class="nav-badge yellow"><%= pendingDeleteCount %></span>
+      <% } %>
+    </a>
+
+    <div class="sidebar-section-label" style="margin-top:12px;">Account</div>
+    <a href="/profile" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="7" r="4"/>
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+      </svg>
+      My Profile
+    </a>
+    <a href="/major/main" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      Back to Site
+    </a>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="/auth/logout" class="sidebar-logout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      Sign Out
+    </a>
+  </div>
+
+</aside>
+
+<!-- ════════ MAIN AREA ════════ -->
+<div class="admin-main">
+
+  <header class="admin-header">
+    <div class="header-left">
+      <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <span class="header-title">
+        <%= typeof pageTitle !== 'undefined' ? pageTitle : 'Editor Dashboard' %>
+      </span>
+    </div>
+    <div class="header-right">
+      <span class="header-date" id="headerDate"></span>
+      <% if (typeof headerAction !== 'undefined' && headerAction) { %>
+      <a href="<%= headerAction.url %>" class="header-btn primary">
+        + <%= headerAction.label %>
+      </a>
+      <% } else { %>
+      <a href="/editor/articles/new" class="header-btn primary">+ Write Article</a>
+      <% } %>
+    </div>
+  </header>
+
+  <!-- Flash messages -->
+  <% if (typeof flashSuccess !== 'undefined' && flashSuccess) { %>
+  <div style="padding:16px 32px 0;">
+    <div class="flash success">
+      <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+      <%= flashSuccess %>
+    </div>
+  </div>
+  <% } %>
+  <% if (typeof flashError !== 'undefined' && flashError) { %>
+  <div style="padding:16px 32px 0;">
+    <div class="flash error">
+      <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+      </svg>
+      <%= flashError %>
+    </div>
+  </div>
+  <% } %>
+
+  <main class="admin-body">
+    <%- body %>
+  </main>
+
+</div>
+
+<!-- Delete Request Modal -->
+<div class="modal-overlay" id="deleteReqModal">
+  <div class="modal">
+    <div class="modal-title">Request Article Deletion</div>
+    <div class="modal-body">
+      You are requesting admin to delete
+      "<strong><span id="deleteArticleName"></span></strong>".
+      <br/>Please provide a reason:
+      <textarea id="deleteReason" class="form-textarea"
+        style="margin-top:12px;width:100%;min-height:80px;"
+        placeholder="Reason for deletion..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn cancel" onclick="closeDeleteModal()">Cancel</button>
+      <form id="deleteReqForm" method="POST" style="display:inline;">
+        <input type="hidden" name="reason" id="deleteReasonInput"/>
+        <button type="button" class="modal-btn confirm-delete"
+                onclick="submitDeleteRequest()">Send Request</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Sidebar ──────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('adminSidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('adminSidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// ── Delete modal ─────────────────────────────────
+function requestDelete(id, title) {
+  document.getElementById('deleteArticleName').textContent = title;
+  document.getElementById('deleteReqForm').action = '/editor/articles/' + id + '/request-delete';
+  document.getElementById('deleteReqModal').classList.add('open');
+}
+function closeDeleteModal() {
+  document.getElementById('deleteReqModal').classList.remove('open');
+  document.getElementById('deleteReason').value = '';
+}
+function submitDeleteRequest() {
+  document.getElementById('deleteReasonInput').value =
+    document.getElementById('deleteReason').value;
+  document.getElementById('deleteReqForm').submit();
+}
+document.getElementById('deleteReqModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDeleteModal();
+});
+
+// ── Header date ──────────────────────────────────
+const d = document.getElementById('headerDate');
+if (d) d.textContent = new Date().toLocaleDateString('en-IN', {
+  weekday:'short', day:'numeric', month:'long', year:'numeric'
+});
+</script>
+
+<%- typeof extraScript !== 'undefined' ? extraScript : '' %>
+
+</body>
+</html>

@@ -1,0 +1,343 @@
+
+  <main class="admin-body">
+
+  <div class="page-header">
+  <div class="page-header-left">
+    <h1>Welcome, <%= editor.first_name %> ✍️</h1>
+    <p>Here's an overview of your content and activity.</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="/editor/articles/new" class="header-btn outline">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           style="width:15px;height:15px">
+        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+      <span>New Article</span>
+    </a>
+  </div>
+</div>
+
+    <!-- Stats -->
+    <div class="editor-stat-row">
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Total Articles</div>
+          <div class="stat-value"><%= stats.total || 0 %></div>
+          <div class="stat-change neutral"><%= stats.published || 0 %> published</div>
+        </div>
+        <div class="stat-icon green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Total Views</div>
+          <div class="stat-value"><%= stats.totalViews || 0 %></div>
+          <div class="stat-change up">Across all articles</div>
+        </div>
+        <div class="stat-icon blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <div class="stat-label">Comments</div>
+          <div class="stat-value"><%= stats.totalComments || 0 %></div>
+          <div class="stat-change neutral">On your articles</div>
+        </div>
+        <div class="stat-icon red">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content grid -->
+    <div class="content-grid">
+
+      <!-- My Articles -->
+      <div class="admin-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">My Articles</div>
+            <div class="card-subtitle">All your submitted content</div>
+          </div>
+          <a href="/editor/articles" class="card-action">View all →</a>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab(this,'tab-all')">
+            All <span class="tab-count"><%= stats.total || 0 %></span>
+          </button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-pending')">
+            Pending <span class="tab-count"><%= stats.pending || 0 %></span>
+          </button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-published')">
+            Published <span class="tab-count"><%= stats.published || 0 %></span>
+          </button>
+          <button class="tab-btn" onclick="switchTab(this,'tab-draft')">
+            Drafts <span class="tab-count"><%= stats.draft || 0 %></span>
+          </button>
+        </div>
+
+        <!-- All tab -->
+        <div class="tab-panel active" id="tab-all">
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Views</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (articles && articles.length > 0) { %>
+                  <% articles.forEach(a => { %>
+                  <tr>
+                    <td>
+                      <div class="article-cell">
+                        <div class="article-thumb">
+                          <% if (a.cover_image_url) { %>
+                            <img src="<%= a.cover_image_url %>" alt=""/>
+                          <% } else if (a.video_id) { %>
+                            ▶️
+                          <% } else { %>
+                            📰
+                          <% } %>
+                        </div>
+                        <div>
+                          <div class="article-title-text"><%= a.title %></div>
+                          <% if (a.video_id) { %>
+                            <div style="font-size:11px;color:var(--red);margin-top:2px;">▶ YouTube attached</div>
+                          <% } %>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-sm text-muted"><%= a.category_name || '—' %></td>
+                    <td>
+                      <span class="badge <%= a.status %>">
+                        <span class="badge-dot"></span>
+                        <%= a.status.charAt(0).toUpperCase() + a.status.slice(1) %>
+                      </span>
+                      <% if (a.status === 'rejected' && a.rejection_note) { %>
+                        <div style="font-size:11px;color:var(--red);margin-top:3px;" title="<%= a.rejection_note %>">
+                          ⚠ See note
+                        </div>
+                      <% } %>
+                    </td>
+                    <td class="text-sm"><%= a.views || 0 %></td>
+                    <td class="text-sm text-muted">
+                      <%= a.created_at ? new Date(a.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '—' %>
+                    </td>
+                    <td>
+                      <div class="table-actions">
+                        <a href="/editor/articles/<%= a.id %>" class="action-btn" title="View">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </a>
+                        <% if (a.status === 'draft' || a.status === 'rejected') { %>
+                          <a href="/editor/articles/<%= a.id %>/edit" class="action-btn" title="Edit">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          </a>
+                        <% } %>
+                        <% if (a.status !== 'deleted') { %>
+                          <button class="action-btn danger" title="Request Delete"
+                            onclick=`requestDelete('<%= a.id %>','<%= a.title.replace(/'/g,`\\'`) %>')`>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                          </button>
+                        <% } %>
+                      </div>
+                    </td>
+                  </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr><td colspan="6">
+                    <div class="empty-state">
+                      <div class="empty-icon">✍️</div>
+                      <div class="empty-title">No articles yet</div>
+                      <div class="empty-text"><a href="/editor/articles/new" style="color:var(--red);">Write your first article</a></div>
+                    </div>
+                  </td></tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pending tab -->
+        <div class="tab-panel" id="tab-pending">
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Article</th><th>Submitted</th><th>Note</th></tr></thead>
+              <tbody>
+                <% const pendingArticles = articles ? articles.filter(a => a.status === 'pending') : []; %>
+                <% if (pendingArticles.length > 0) { %>
+                  <% pendingArticles.forEach(a => { %>
+                  <tr>
+                    <td><div class="article-title-text"><%= a.title %></div></td>
+                    <td class="text-sm text-muted"><%= new Date(a.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></td>
+                    <td class="text-sm text-muted">Awaiting admin review</td>
+                  </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr><td colspan="3"><div class="empty-state" style="padding:28px;"><div class="empty-icon">⏳</div><div class="empty-title">No pending articles</div></div></td></tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Published tab -->
+        <div class="tab-panel" id="tab-published">
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Article</th><th>Views</th><th>Likes</th><th>Comments</th><th>Published</th></tr></thead>
+              <tbody>
+                <% const publishedArticles = articles ? articles.filter(a => a.status === 'published') : []; %>
+                <% if (publishedArticles.length > 0) { %>
+                  <% publishedArticles.forEach(a => { %>
+                  <tr>
+                    <td><div class="article-title-text"><%= a.title %></div></td>
+                    <td class="text-sm"><%= a.views || 0 %></td>
+                    <td class="text-sm"><%= a.likes || 0 %></td>
+                    <td class="text-sm"><%= a.comment_count || 0 %></td>
+                    <td class="text-sm text-muted"><%= a.published_at ? new Date(a.published_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '—' %></td>
+                  </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr><td colspan="5"><div class="empty-state" style="padding:28px;"><div class="empty-icon">📰</div><div class="empty-title">No published articles</div></div></td></tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Draft tab -->
+        <div class="tab-panel" id="tab-draft">
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Article</th><th>Created</th><th>Actions</th></tr></thead>
+              <tbody>
+                <% const draftArticles = articles ? articles.filter(a => a.status === 'draft') : []; %>
+                <% if (draftArticles.length > 0) { %>
+                  <% draftArticles.forEach(a => { %>
+                  <tr>
+                    <td><div class="article-title-text"><%= a.title %></div></td>
+                    <td class="text-sm text-muted"><%= new Date(a.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %></td>
+                    <td>
+                      <div class="table-actions">
+                        <a href="/editor/articles/<%= a.id %>/edit" class="action-btn" title="Edit">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr><td colspan="3"><div class="empty-state" style="padding:28px;"><div class="empty-icon">📝</div><div class="empty-title">No drafts</div></div></td></tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right widgets -->
+      <div class="widget-stack">
+
+        <!-- Recent Comments -->
+        <div class="admin-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Comments</div>
+              <div class="card-subtitle">On your articles</div>
+            </div>
+            <a href="/editor/comments" class="card-action">All →</a>
+          </div>
+          <div class="comment-thread">
+            <% if (recentComments && recentComments.length > 0) { %>
+              <% recentComments.slice(0,5).forEach(c => { %>
+              <div class="comment-item">
+                <div class="comment-avatar <%= c.user_role %>">
+                  <%= c.user_first ? c.user_first.charAt(0).toUpperCase() : 'U' %>
+                </div>
+                <div class="comment-body">
+                  <div class="comment-meta">
+                    <span class="comment-author"><%= c.user_first %> <%= c.user_last %></span>
+                    <span class="badge <%= c.user_role %>" style="padding:2px 7px;font-size:10px;"><%= c.user_role %></span>
+                    <span class="comment-time"><%= new Date(c.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %></span>
+                  </div>
+                  <div class="comment-content"><%= c.content.slice(0,100) %><%= c.content.length > 100 ? '…' : '' %></div>
+                  <div class="comment-article" style="margin-top:4px;">
+                    On: <a href="/editor/articles/<%= c.article_id %>"><%= c.article_title %></a>
+                  </div>
+                </div>
+              </div>
+              <% }) %>
+            <% } else { %>
+              <div class="empty-state" style="padding:28px 16px;">
+                <div class="empty-icon">💬</div>
+                <div class="empty-title">No comments yet</div>
+                <div class="empty-text">Comments on your articles appear here.</div>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Delete Requests status -->
+        <div class="admin-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Delete Requests</div>
+              <div class="card-subtitle">Sent to admin</div>
+            </div>
+            <a href="/editor/delete-requests" class="card-action">All →</a>
+          </div>
+          <div>
+            <% if (deleteRequests && deleteRequests.length > 0) { %>
+              <% deleteRequests.slice(0,4).forEach(dr => { %>
+              <div class="request-item">
+                <div class="request-icon" style=`background:<%= dr.status==='pending'?'var(--yellow-bg)':dr.status==='approved'?'var(--green-bg)':'#FDEDEC' %>; color:<%= dr.status==='pending'?'var(--yellow)':dr.status==='approved'?'var(--green)':'var(--red)' %>;`>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                </div>
+                <div class="request-info">
+                  <div class="request-title"><%= dr.title %></div>
+                  <div class="request-meta">
+                    <span class="badge <%= dr.status %>" style="font-size:11px;">
+                      <%= dr.status.charAt(0).toUpperCase() + dr.status.slice(1) %>
+                    </span>
+                    · <%= new Date(dr.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) %>
+                  </div>
+                </div>
+              </div>
+              <% }) %>
+            <% } else { %>
+              <div class="empty-state" style="padding:28px 16px;">
+                <div class="empty-icon">🗑️</div>
+                <div class="empty-title">No delete requests</div>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+
+

@@ -1,0 +1,86 @@
+
+<% pageTitle = 'OTP Logs'; activePage = 'otp-logs'; %>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>OTP Logs</h1>
+    <p>Email verification codes sent during registration</p>
+  </div>
+  <div class="page-header-actions">
+    <form action="/admin/otp-logs/clear-expired" method="POST">
+      <button type="submit" class="header-btn outline" style="color:var(--red);border-color:var(--red);">
+        🗑 Clear Expired
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="card-header">
+    <div class="card-title">All OTP Records</div>
+    <div class="card-subtitle"><%= typeof otps !== 'undefined' ? otps.length : 0 %> records</div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>OTP</th>
+          <th>Purpose</th>
+          <th>Status</th>
+          <th>Expires</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (typeof otps !== 'undefined' && otps.length > 0) { %>
+          <% otps.forEach(otp => { %>
+          <tr>
+            <td class="text-sm"><%= otp.email %></td>
+            <td>
+              <code style="background:var(--bg);padding:3px 8px;border-radius:5px;font-size:13px;letter-spacing:2px;"><%= otp.otp %></code>
+            </td>
+            <td><span class="badge draft"><%= otp.purpose %></span></td>
+            <td>
+              <% if (otp.used) { %>
+                <span class="badge published"><span class="badge-dot"></span>Used</span>
+              <% } else if (new Date(otp.expires_at) < new Date()) { %>
+                <span class="badge rejected"><span class="badge-dot"></span>Expired</span>
+              <% } else { %>
+                <span class="badge pending"><span class="badge-dot"></span>Active</span>
+              <% } %>
+            </td>
+            <td class="text-sm text-muted">
+              <%= otp.expires_at ? new Date(otp.expires_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}) + ' · ' + new Date(otp.expires_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '—' %>
+            </td>
+            <td class="text-sm text-muted">
+              <%= otp.created_at ? new Date(otp.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—' %>
+            </td>
+          </tr>
+          <% }) %>
+        <% } else { %>
+          <tr><td colspan="6">
+            <div class="empty-state">
+              <div class="empty-icon">🔐</div>
+              <div class="empty-title">No OTP records</div>
+              <div class="empty-text">OTP codes sent during registration will appear here.</div>
+            </div>
+          </td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+    <div class="pagination">
+      <div class="pagination-info">Page <%= currentPage %> of <%= totalPages %></div>
+      <div class="pagination-btns">
+        <% for(let i = 1; i <= totalPages; i++) { %>
+          <a href="/admin/otp-logs?page=<%= i %>" class="page-btn <%= i === currentPage ? 'active' : '' %>"><%= i %></a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</div>

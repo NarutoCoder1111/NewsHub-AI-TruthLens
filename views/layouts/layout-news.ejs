@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' — NewsHub' : 'NewsHub' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Source+Sans+3:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/newshub.css" />
+  <%- typeof extraCSS !== 'undefined' ? extraCSS : '' %>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══════════════════════════════════════════════════════════ -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-top">
+      <div class="header-inner">
+
+        <!-- Logo -->
+        <a href="/major/main" class="logo">
+          <span class="logo-mark">N</span>
+          <span class="logo-text">News<strong>Hub</strong></span>
+        </a>
+
+        <!-- Date -->
+        <div class="header-date" id="headerDate"></div>
+
+        <!-- Right controls -->
+        <div class="header-controls">
+
+          <!-- AI Fact Check Button -->
+          <a href="/detect" class="ai-detect-btn" title="AI Fake News Detector">
+            <span>🔍</span>
+            <span class="ai-detect-text">Fact Check</span>
+          </a>
+
+          <!-- Theme toggle -->
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <span class="theme-icon-sun">☀</span>
+            <span class="theme-icon-moon">☽</span>
+          </button>
+
+          <!-- Profile dropdown -->
+          <div class="profile-dropdown" id="profileDropdown">
+            <button class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
+              <div class="profile-avatar-sm">
+                <%= typeof user !== 'undefined' && user?.first_name ? user.first_name[0].toUpperCase() : 'U' %>
+              </div>
+              <span class="profile-btn-name d-none-mobile">
+                <%= typeof user !== 'undefined' && user?.first_name ? user.first_name : 'Profile' %>
+              </span>
+              <span class="dropdown-chevron">▾</span>
+            </button>
+            <div class="dropdown-menu" id="dropdownMenu" role="menu">
+              <div class="dropdown-user">
+                <div class="dropdown-user-name">
+                  <%= typeof user !== 'undefined' && user ? (user.first_name + ' ' + user.last_name) : '' %>
+                </div>
+                <div class="dropdown-user-role role-badge role-<%= typeof user !== 'undefined' && user?.role ? user.role : 'reader' %>">
+                  <%= typeof user !== 'undefined' && user?.role ? user.role : '' %>
+                </div>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a href="/profile" class="dropdown-item">
+                <span>👤</span> My Profile
+              </a>
+              <a href="/detect" class="dropdown-item">
+                <span>🔍</span> Fact Checker
+              </a>
+              <% if (typeof user !== 'undefined' && (user?.role === 'editor' || user?.role === 'admin')) { %>
+              <a href="/editor/dashboard" class="dropdown-item">
+                <span>✏️</span> Editor Dashboard
+              </a>
+              <% } %>
+              <% if (typeof user !== 'undefined' && user?.role === 'admin') { %>
+              <a href="/admin/dashboard" class="dropdown-item">
+                <span>⚙️</span> Admin Panel
+              </a>
+              <% } %>
+              <div class="dropdown-divider"></div>
+              <a href="/auth/logout" class="dropdown-item dropdown-logout">
+                <span>🚪</span> Logout
+              </a>
+            </div>
+          </div>
+
+          <button class="hamburger" id="hamburger" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Category navbar -->
+    <nav class="category-nav" id="categoryNav">
+      <div class="category-nav-inner">
+        <% Object.entries(categories).forEach(([slug, cat]) => { %>
+        <a href="/major/category/<%= slug %>"
+           class="cat-link <%= typeof activeCategory !== 'undefined' && activeCategory === slug ? 'active' : '' %>"
+           data-category="<%= slug %>">
+          <span class="cat-icon"><%= cat.icon %></span>
+          <span><%= cat.label %></span>
+        </a>
+        <% }) %>
+      </div>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div class="mobile-menu" id="mobileMenu">
+      <div class="mobile-user-info">
+        <div class="mobile-avatar">
+          <%= typeof user !== 'undefined' && user?.first_name ? user.first_name[0].toUpperCase() : 'U' %>
+        </div>
+        <div>
+          <div class="mobile-user-name">
+            <%= typeof user !== 'undefined' && user ? (user.first_name + ' ' + user.last_name) : 'Guest' %>
+          </div>
+          <div class="mobile-user-role">
+            <%= typeof user !== 'undefined' && user?.role ? user.role : '' %>
+          </div>
+        </div>
+      </div>
+      <div class="mobile-menu-divider"></div>
+      <div class="mobile-section-label">Categories</div>
+      <% Object.entries(categories).forEach(([slug, cat]) => { %>
+      <a href="/major/category/<%= slug %>" class="mobile-cat-link">
+        <span><%= cat.icon %></span> <%= cat.label %>
+      </a>
+      <% }) %>
+      <div class="mobile-menu-divider"></div>
+      <a href="/detect" class="mobile-cat-link mobile-ai-link">
+        <span>🔍</span> Fact Check AI
+      </a>
+      <a href="/major/profile" class="mobile-cat-link"><span>👤</span> Profile</a>
+      <% if (typeof user !== 'undefined' && (user?.role === 'editor' || user?.role === 'admin')) { %>
+      <a href="/editor/dashboard" class="mobile-cat-link"><span>✏️</span> Editor Dashboard</a>
+      <% } %>
+      <% if (typeof user !== 'undefined' && user?.role === 'admin') { %>
+      <a href="/admin/dashboard" class="mobile-cat-link"><span>⚙️</span> Admin Panel</a>
+      <% } %>
+      <a href="/auth/logout" class="mobile-cat-link mobile-logout"><span>🚪</span> Logout</a>
+    </div>
+
+  </header>
+
+  <!-- ══ FLASH MESSAGES ══════════════════════════════════════════════════ -->
+  <% if (locals.flashSuccess) { %>
+  <div class="flash flash-success flash-top"><%= flashSuccess %></div>
+  <% } %>
+  <% if (locals.flashError) { %>
+  <div class="flash flash-error flash-top"><%= flashError %></div>
+  <% } %>
+
+  <!-- ══ MAIN CONTENT ════════════════════════════════════════════════════ -->
+  <main class="site-main">
+    <%- body %>
+  </main>
+
+  <!-- ══ FOOTER ══════════════════════════════════════════════════════════ -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="logo-mark small">N</span>
+          <span class="footer-name">News<strong>Hub</strong></span>
+        </div>
+        <p class="footer-tagline">Curated news from trusted sources worldwide.</p>
+        <a href="/detect" class="footer-ai-badge">
+          🔍 AI Fact Checker — Try it free
+        </a>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Categories</h4>
+          <% Object.entries(categories).slice(0,5).forEach(([slug, cat]) => { %>
+          <a href="/major/category/<%= slug %>"><%= cat.label %></a>
+          <% }) %>
+        </div>
+        <div class="footer-col">
+          <h4>More</h4>
+          <% Object.entries(categories).slice(5).forEach(([slug, cat]) => { %>
+          <a href="/major/category/<%= slug %>"><%= cat.label %></a>
+          <% }) %>
+        </div>
+        <div class="footer-col">
+          <h4>Account</h4>
+          <a href="/major/main">Home</a>
+          <a href="/profile">Profile</a>
+          <a href="/detect">Fact Check</a>
+          <a href="/auth/logout">Logout</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <%= new Date().getFullYear() %> NewsHub. Powered by free public APIs.</p>
+    </div>
+  </footer>
+
+  <script src="/js/newshub.js"></script>
+</body>
+</html>

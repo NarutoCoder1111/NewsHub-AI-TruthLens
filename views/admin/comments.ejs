@@ -1,0 +1,86 @@
+
+<% pageTitle = 'Comments'; activePage = 'comments'; %>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1>Comments</h1>
+    <p>Moderate reader and editor comments</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="/admin/comments" class="header-btn <%= !showFlagged ? 'primary' : 'outline' %>">All</a>
+    <a href="/admin/comments?flagged=true" class="header-btn <%= showFlagged ? 'primary' : 'outline' %>">
+      Flagged <% if (flaggedCount > 0) { %><span style="background:rgba(255,255,255,0.3);padding:1px 6px;border-radius:10px;font-size:11px;"><%= flaggedCount %></span><% } %>
+    </a>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="card-header">
+    <div>
+      <div class="card-title"><%= showFlagged ? 'Flagged Comments' : 'All Comments' %></div>
+      <div class="card-subtitle"><%= totalCount %> total</div>
+    </div>
+  </div>
+
+  <% if (typeof comments !== 'undefined' && comments.length > 0) { %>
+    <% comments.forEach(comment => { %>
+      <div class="comment-card">
+        <div class="comment-header">
+          <div class="comment-user">
+            <div class="user-avatar-sm"><%= comment.user_first ? comment.user_first.charAt(0) : 'U' %></div>
+            <div>
+              <div class="user-name"><%= comment.user_first %> <%= comment.user_last %></div>
+              <div class="user-email"><%= comment.user_email %> · <span class="badge <%= comment.user_role %>" style="padding:2px 6px;font-size:11px;"><%= comment.user_role %></span></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="text-xs text-muted"><%= new Date(comment.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) %></span>
+            <% if (comment.is_flagged) { %><span class="flagged-tag">⚑ Flagged</span><% } %>
+            <% if (!comment.is_approved) { %><span class="badge draft">Hidden</span><% } %>
+          </div>
+        </div>
+        <div class="comment-text"><%= comment.content %></div>
+        <div class="comment-article">
+          On: <a href="/admin/articles/<%= comment.article_id %>"><%= comment.article_title || 'Article #' + comment.article_id %></a>
+        </div>
+        <div class="table-actions" style="margin-top:10px;">
+          <form action="/admin/comments/<%= comment.id %>/toggle" method="POST" style="display:inline;">
+            <button type="submit" class="action-btn <%= comment.is_approved ? 'danger' : 'success' %>" title="<%= comment.is_approved ? 'Hide' : 'Show' %>">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </form>
+          <% if (comment.is_flagged) { %>
+            <form action="/admin/comments/<%= comment.id %>/unflag" method="POST" style="display:inline;">
+              <button type="submit" class="action-btn" title="Unflag">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+              </button>
+            </form>
+          <% } %>
+          <button class="action-btn danger" title="Delete"
+            onclick="confirmDelete('<%= comment.id %>','this comment','/admin/comments/<%= comment.id %>/delete')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+        </div>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">💬</div>
+      <div class="empty-title"><%= showFlagged ? 'No flagged comments' : 'No comments yet' %></div>
+      <div class="empty-text">Comments will appear here once readers start engaging.</div>
+    </div>
+  <% } %>
+
+  <!-- Pagination -->
+  <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+    <div class="pagination">
+      <div class="pagination-info">Page <%= currentPage %> of <%= totalPages %></div>
+      <div class="pagination-btns">
+        <% for(let i = 1; i <= totalPages; i++) { %>
+          <a href="/admin/comments?page=<%= i %><%= showFlagged ? '&flagged=true' : '' %>"
+             class="page-btn <%= i === currentPage ? 'active' : '' %>"><%= i %></a>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</div>

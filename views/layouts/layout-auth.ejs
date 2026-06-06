@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' — NewsHub' : 'NewsHub' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/newshub.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+
+</head>
+<body >
+
+
+
+   
+
+    <%- body %>
+
+  
+<script>
+/* ── Password Toggle ── */
+function togglePassword(id, btn) {
+  const input = document.getElementById(id);
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  btn.innerHTML = isHidden
+    ? `<svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`
+    : `<svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+}
+
+/* ── Password Strength ── */
+function checkStrength(val) {
+  const checks = {
+    length:  val.length >= 8,
+    upper:   /[A-Z]/.test(val),
+    lower:   /[a-z]/.test(val),
+    number:  /[0-9]/.test(val),
+    special: /[!@#$%^&*(),.?":{}|<>]/.test(val)
+  };
+  const ids = { length:'req-length', upper:'req-upper', lower:'req-lower', number:'req-number', special:'req-special' };
+  Object.keys(checks).forEach(k => {
+    document.getElementById(ids[k]).classList.toggle('met', checks[k]);
+    const dot = document.getElementById(ids[k]).querySelector('.req-dot');
+    dot.textContent = checks[k] ? '✓' : '';
+  });
+
+  const score = Object.values(checks).filter(Boolean).length;
+  const fill = document.getElementById('strength-fill');
+  const label = document.getElementById('strength-label');
+  const levels = ['','weak','fair','good','strong','strong'];
+  const labels = ['','Weak','Fair','Good','Strong','Strong'];
+  fill.className = 'strength-fill ' + levels[score];
+  label.className = 'strength-label ' + levels[score];
+  label.textContent = score > 0 ? labels[score] : '';
+}
+
+/* ── Password Match ── */
+function checkMatch() {
+  const p = document.getElementById('password').value;
+  const c = document.getElementById('confirmPassword').value;
+  const msg = document.getElementById('match-msg');
+  if (!c) { msg.textContent = ''; return; }
+  if (p === c) {
+    msg.style.color = '#27AE60';
+    msg.textContent = '✓ Passwords match';
+  } else {
+    msg.style.color = '#E74C3C';
+    msg.textContent = '✗ Passwords do not match';
+  }
+}
+
+/* ── Send OTP ── */
+function sendOtp() {
+  const form = document.getElementById('register-form');
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  const confirm = document.getElementById('confirmPassword').value;
+
+  if (!form.checkValidity()) { form.reportValidity(); return; }
+  if (password !== confirm) { alert('Passwords do not match.'); return; }
+
+  // Show loading
+  const btn = document.getElementById('send-otp-btn');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  fetch('/auth/send-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      document.getElementById('otp-email-display').textContent = email;
+      document.getElementById('step-register').style.display = 'none';
+      document.getElementById('step-otp').style.display = 'block';
+      startCountdown(600);
+      // Focus first OTP input
+      document.querySelectorAll('.otp-digit')[0].focus();
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = 'Send Verification Code <svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+      alert(data.message || 'Failed to send OTP. Please try again.');
+    }
+  })
+  .catch(() => {
+    btn.disabled = false;
+    btn.innerHTML = 'Send Verification Code →';
+    alert('Network error. Please try again.');
+  });
+}
+
+/* ── OTP Input Navigation ── */
+document.addEventListener('DOMContentLoaded', function() {
+  const digits = document.querySelectorAll('.otp-digit');
+  digits.forEach((input, i) => {
+    input.addEventListener('input', function() {
+      this.value = this.value.replace(/[^0-9]/g, '');
+      if (this.value && i < digits.length - 1) digits[i + 1].focus();
+    });
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Backspace' && !this.value && i > 0) digits[i - 1].focus();
+    });
+    input.addEventListener('paste', function(e) {
+      const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'');
+      e.preventDefault();
+      [...text].slice(0, 6).forEach((ch, j) => { if (digits[i + j]) digits[i + j].value = ch; });
+      const next = digits[Math.min(i + text.length, 5)];
+      if (next) next.focus();
+    });
+  });
+});
+
+/* ── Countdown ── */
+let countdownInterval;
+function startCountdown(seconds) {
+  clearInterval(countdownInterval);
+  const el = document.getElementById('countdown');
+  countdownInterval = setInterval(() => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    el.textContent = `${m}:${String(s).padStart(2,'0')}`;
+    if (--seconds < 0) { clearInterval(countdownInterval); el.textContent = 'Expired'; }
+  }, 1000);
+}
+
+/* ── Verify OTP ── */
+function verifyOtp() {
+  const digits = document.querySelectorAll('.otp-digit');
+  const otp = [...digits].map(d => d.value).join('');
+  if (otp.length < 6) {
+    showOtpFlash('Please enter the full 6-digit code.', 'error');
+    return;
+  }
+
+  const form = document.getElementById('register-form');
+  document.getElementById('final-otp').value = otp;
+  document.getElementById('final-email').value = document.getElementById('email').value;
+  document.getElementById('final-firstName').value = document.getElementById('firstName').value;
+  document.getElementById('final-lastName').value = document.getElementById('lastName').value;
+  document.getElementById('final-password').value = document.getElementById('password').value;
+  document.getElementById('final-role').value = document.querySelector('input[name="role"]:checked').value;
+  document.getElementById('final-notif-breaking').value = document.querySelector('input[name="notif_breaking"]').checked ? '1' : '0';
+  document.getElementById('final-notif-digest').value = document.querySelector('input[name="notif_digest"]').checked ? '1' : '0';
+  document.getElementById('final-notif-recommendations').value = document.querySelector('input[name="notif_recommendations"]').checked ? '1' : '0';
+
+  document.getElementById('final-register-form').submit();
+}
+
+function showOtpFlash(msg, type) {
+  const el = document.getElementById('otp-flash');
+  el.innerHTML = `<div class="flash ${type}">${msg}</div>`;
+}
+
+function resendOtp() {
+  const email = document.getElementById('email').value;
+  fetch('/auth/send-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email })
+  }).then(r => r.json()).then(data => {
+    if (data.success) {
+      showOtpFlash('A new code has been sent!', 'success');
+      startCountdown(600);
+    } else {
+      showOtpFlash('Failed to resend. Try again.', 'error');
+    }
+  });
+}
+
+function backToForm() {
+  document.getElementById('step-otp').style.display = 'none';
+  document.getElementById('step-register').style.display = 'block';
+  clearInterval(countdownInterval);
+}
+</script>
+
+
+  <script src="/js/newshub.js"></script>
+</body>
+</html>
+*
+
+ 

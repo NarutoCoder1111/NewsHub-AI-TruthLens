@@ -1,0 +1,213 @@
+
+
+
+  <main class="admin-body">
+
+    <% if (flashError) { %>
+      <div class="flash error" style="margin-bottom:20px;">
+        <svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg>
+        <%= flashError %>
+      </div>
+    <% } %>
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1><%= article ? 'Edit Article' : 'New Article' %></h1>
+        <p><%= article ? 'Update your article and resubmit for review.' : 'Write your article. It will go to admin for review before publishing.' %></p>
+      </div>
+    </div>
+
+    <form action="<%= action %>" method="POST" id="articleForm">
+
+      <div class="article-form-grid">
+
+        <!-- ── LEFT: Main content ── -->
+        <div class="article-form-main">
+
+          <!-- Title -->
+          <div class="admin-card" style="margin-bottom:16px;">
+            <div class="admin-form" style="padding:20px 24px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Article Title *</label>
+                <input type="text" name="title" class="form-input"
+                  placeholder="Write a compelling headline..."
+                  value="<%= article ? article.title : '' %>"
+                  required maxlength="500"
+                  oninput="updateSlugPreview(this.value); countChars(this,'titleCount',500)"/>
+                <div style="display:flex;justify-content:space-between;margin-top:6px;">
+                  <div style="font-size:12px;color:var(--muted);">Slug: <span id="slugPreview" style="color:var(--red);"></span></div>
+                  <div class="char-counter" id="titleCount"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary -->
+          <div class="admin-card" style="margin-bottom:16px;">
+            <div class="admin-form" style="padding:20px 24px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Summary / Teaser</label>
+                <textarea name="summary" class="form-textarea" rows="3"
+                  placeholder="A short 1–2 sentence teaser shown in article cards..."
+                  maxlength="300"
+                  oninput="countChars(this,'summaryCount',300)"><%= article ? article.summary || '' : '' %></textarea>
+                <div class="char-counter" id="summaryCount"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Content -->
+          <div class="admin-card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <div class="card-title">Article Content *</div>
+            </div>
+            <div style="padding:20px 24px;">
+              <textarea name="content" class="content-editor"
+                placeholder="Write your full article here..."
+                required
+                oninput="countChars(this,'contentCount',10000)"><%= article ? article.content : '' %></textarea>
+              <div class="char-counter" id="contentCount"></div>
+            </div>
+          </div>
+
+          <!-- YouTube Video -->
+          <div class="admin-card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title">▶ YouTube Video</div>
+                <div class="card-subtitle">Optional — attach a YouTube video to this article</div>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:500;">
+                <input type="checkbox" id="hasVideo" onchange="toggleVideoSection()"
+                  <%= article && article.video_id ? 'checked' : '' %> style="accent-color:var(--red);width:16px;height:16px;"/>
+                Include video
+              </label>
+            </div>
+            <div id="videoSection" style=`padding:20px 24px;display:<%= article && article.video_id ? 'block' : 'none' %>;`>
+              <div class="form-group">
+                <label class="form-label">YouTube Video ID</label>
+                <div style="display:flex;gap:10px;">
+                  <input type="text" name="video_id" id="videoIdInput" class="form-input"
+                    placeholder="e.g. dQw4w9WgXcQ"
+                    value="<%= article ? article.video_id || '' : '' %>"
+                    oninput="previewVideo(this.value)"/>
+                  <button type="button" class="header-btn outline" onclick="previewVideo(document.getElementById('videoIdInput').value)">Preview</button>
+                </div>
+                <div style="font-size:12px;color:var(--muted);margin-top:6px;">
+                  From the YouTube URL: youtube.com/watch?v=<strong>THIS_PART</strong>
+                </div>
+              </div>
+              <!-- Preview -->
+              <div id="ytPreviewWrap" class="yt-preview" style="display:none;">
+                <iframe id="ytFrame" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+              </div>
+              <div id="ytPlaceholder" class="yt-preview" style=`<%= article && article.video_id ? 'display:none' : '' %>`>
+                <div class="yt-preview-placeholder">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/>
+                    <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/>
+                  </svg>
+                  Enter a video ID to preview
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ── RIGHT: Sidebar options ── -->
+        <div class="article-form-side">
+
+          <!-- Publish actions -->
+          <div class="admin-card">
+            <div class="card-header"><div class="card-title">Publish</div></div>
+            <div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;">
+              <button type="submit" name="status" value="pending" class="btn-primary" style="width:100%;">
+                Submit for Review →
+              </button>
+              <button type="submit" name="status" value="draft" class="btn-secondary" style="width:100%;margin-top:0;">
+                Save as Draft
+              </button>
+              <div style="font-size:12px;color:var(--muted);text-align:center;line-height:1.5;">
+                Submitted articles go to admin for approval before publishing.
+              </div>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="admin-card">
+            <div class="card-header"><div class="card-title">Category *</div></div>
+            <div style="padding:16px 20px;">
+              <select name="category_id" class="form-select" required>
+                <option value="">Select category</option>
+                <% categories.forEach(cat => { %>
+                  <option value="<%= cat.id %>"
+                    <%= article && article.category_id == cat.id ? 'selected' : '' %>>
+                    <%= cat.icon %> <%= cat.name %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cover image -->
+          <div class="admin-card">
+            <div class="card-header"><div class="card-title">Cover Image</div></div>
+            <div style="padding:16px 20px;">
+              <input type="text" name="cover_image_url" class="form-input"
+                placeholder="https://image-url.com/photo.jpg"
+                value="<%= article ? article.cover_image_url || '' : '' %>"
+                oninput="previewCover(this.value)"/>
+              <div class="image-preview" id="coverPreview" style="margin-top:12px;">
+                <% if (article && article.cover_image_url) { %>
+                  <img src="<%= article.cover_image_url %>" alt="" id="coverImg"/>
+                <% } else { %>
+                  <div class="image-preview-placeholder">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    Image preview
+                  </div>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Source (for credited content) -->
+          <div class="admin-card">
+            <div class="card-header"><div class="card-title">Source Credit</div></div>
+            <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Source Name</label>
+                <input type="text" name="source_name" class="form-input"
+                  placeholder="e.g. Reuters, BBC"
+                  value="<%= article ? article.source_name || '' : '' %>"/>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">Source URL</label>
+                <input type="url" name="source_url" class="form-input"
+                  placeholder="https://original-article.com"
+                  value="<%= article ? article.source_url || '' : '' %>"/>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flags -->
+          <div class="admin-card">
+            <div class="card-header"><div class="card-title">Article Flags</div></div>
+            <div style="padding:16px 20px;display:flex;flex-direction:column;gap:12px;">
+              <label class="check-item">
+                <input type="checkbox" name="is_breaking" value="on"
+                  <%= article && article.is_breaking ? 'checked' : '' %>/>
+                <div class="check-box"></div>
+                <div class="check-text">
+                  🔴 Breaking News
+                  <small>Shows in the live ticker</small>
+                </div>
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </form>
+
+  </main>
